@@ -64,11 +64,11 @@ class MainActivity : AppCompatActivity() {
         btnRecord.setOnClickListener {
             if (!isRecording) {
                 startRecording()
-                btnRecord.text = "⏹️ Stop Recording"
+                btnRecord.text = "STOP RECORDING"
                 tvRecordStatus.text = "Recording voice note..."
             } else {
                 stopRecording()
-                btnRecord.text = "🎙️ Re-record Voice Note"
+                btnRecord.text = "RE-RECORD VOICE NOTE"
                 tvRecordStatus.text = "Saved: custom_voice_note.m4a"
             }
         }

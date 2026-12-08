@@ -3,177 +3,193 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#050811"
-    android:padding="28dp">
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="12dp">
 
-    <!-- Top Studio & Encrypted Signal Header -->
-    <LinearLayout
-        android:id="@+id/topHudBar"
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_screen_frame"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:padding="22dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/topHudBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_studio_pill"
-            android:letterSpacing="0.14"
-            android:paddingStart="14dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="5dp"
-            android:text="THE 13TH STAR LAB STUDIO"
-            android:textColor="#C4B5FD"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvCallState"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
             android:layout_marginTop="14dp"
-            android:letterSpacing="0.12"
-            android:text="INCOMING PRIORITY CALL..."
-            android:textColor="#00E5FF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Center Radar Avatar & Caller Info -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:layout_marginBottom="20dp">
-
-            <View
-                android:id="@+id/viewPulseOuter"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_radar_ring" />
-
-            <View
-                android:id="@+id/viewPulseInner"
-                android:layout_width="136dp"
-                android:layout_height="136dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_radar_ring" />
+            android:gravity="center"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvCallerInitial"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_avatar_core"
-                android:gravity="center"
-                android:text="C"
-                android:textColor="#FFFFFF"
-                android:textSize="38sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+                style="@style/HudSectionTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_studio_pill"
+                android:drawableStart="@drawable/ic_studio_star"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="6dp"
+                android:text="THE 13TH STAR LAB STUDIO"
+                android:textColor="#C4B5FD"
+                android:textSize="10sp" />
 
-        <TextView
-            android:id="@+id/tvDisplayCallerName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="Caller Name"
-            android:textColor="#FFFFFF"
-            android:textSize="32sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvDisplayCallerNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:letterSpacing="0.08"
-            android:text="Priority Alert"
-            android:textColor="#94A3B8"
-            android:textSize="16sp" />
-
-        <!-- Live Audio Equalizer Bars (Shown when Answered) -->
-        <LinearLayout
-            android:id="@+id/layoutEqualizer"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginTop="22dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="invisible">
-
-            <View
-                android:id="@+id/bar1"
-                android:layout_width="6dp"
-                android:layout_height="28dp"
-                android:layout_margin="4dp"
-                android:background="#00E5FF" />
-
-            <View
-                android:id="@+id/bar2"
-                android:layout_width="6dp"
-                android:layout_height="36dp"
-                android:layout_margin="4dp"
-                android:background="#7C4DFF" />
-
-            <View
-                android:id="@+id/bar3"
-                android:layout_width="6dp"
-                android:layout_height="24dp"
-                android:layout_margin="4dp"
-                android:background="#00E5FF" />
-
-            <View
-                android:id="@+id/bar4"
-                android:layout_width="6dp"
-                android:layout_height="34dp"
-                android:layout_margin="4dp"
-                android:background="#7C4DFF" />
-
-            <View
-                android:id="@+id/bar5"
-                android:layout_width="6dp"
-                android:layout_height="26dp"
-                android:layout_margin="4dp"
-                android:background="#00E5FF" />
+            <TextView
+                android:id="@+id/tvCallState"
+                style="@style/HudSectionTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="INCOMING PRIORITY CALL..."
+                android:textColor="#00E5FF"
+                android:textSize="12sp" />
         </LinearLayout>
-    </LinearLayout>
 
-    <!-- Bottom Action Controls -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_marginBottom="32dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btnDecline"
-            android:layout_width="136dp"
-            android:layout_height="60dp"
-            android:layout_marginEnd="20dp"
-            android:backgroundTint="#EF4444"
-            android:text="DECLINE"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="240dp"
+                android:layout_height="240dp"
+                android:layout_marginBottom="14dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
-        <Button
-            android:id="@+id/btnAnswer"
-            android:layout_width="136dp"
-            android:layout_height="60dp"
-            android:backgroundTint="#10B981"
-            android:text="ANSWER"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
-    </LinearLayout>
+                <View
+                    android:id="@+id/viewPulseOuter"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_radar_ring" />
+
+                <View
+                    android:id="@+id/viewPulseInner"
+                    android:layout_width="136dp"
+                    android:layout_height="136dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_radar_ring" />
+
+                <TextView
+                    android:id="@+id/tvCallerInitial"
+                    style="@style/HudTitleText"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_avatar_core"
+                    android:gravity="center"
+                    android:text="C"
+                    android:textColor="#FFFFFF"
+                    android:textSize="38sp" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvDisplayCallerName"
+                style="@style/HudTitleText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Caller Name"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp" />
+
+            <TextView
+                android:id="@+id/tvDisplayCallerNumber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.08"
+                android:text="Priority Alert"
+                android:textColor="#94A3B8"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/layoutEqualizer"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="22dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="invisible">
+
+                <View
+                    android:id="@+id/bar1"
+                    android:layout_width="6dp"
+                    android:layout_height="28dp"
+                    android:layout_margin="4dp"
+                    android:background="#00E5FF" />
+
+                <View
+                    android:id="@+id/bar2"
+                    android:layout_width="6dp"
+                    android:layout_height="36dp"
+                    android:layout_margin="4dp"
+                    android:background="#7C4DFF" />
+
+                <View
+                    android:id="@+id/bar3"
+                    android:layout_width="6dp"
+                    android:layout_height="24dp"
+                    android:layout_margin="4dp"
+                    android:background="#00E5FF" />
+
+                <View
+                    android:id="@+id/bar4"
+                    android:layout_width="6dp"
+                    android:layout_height="34dp"
+                    android:layout_margin="4dp"
+                    android:background="#7C4DFF" />
+
+                <View
+                    android:id="@+id/bar5"
+                    android:layout_width="6dp"
+                    android:layout_height="26dp"
+                    android:layout_margin="4dp"
+                    android:background="#00E5FF" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="28dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnDecline"
+                style="@style/HudTitleText"
+                android:layout_width="136dp"
+                android:layout_height="58dp"
+                android:layout_marginEnd="18dp"
+                android:backgroundTint="#EF4444"
+                android:text="DECLINE"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnAnswer"
+                style="@style/HudTitleText"
+                android:layout_width="136dp"
+                android:layout_height="58dp"
+                android:backgroundTint="#10B981"
+                android:text="ANSWER"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+    </RelativeLayout>
 </RelativeLayout>
