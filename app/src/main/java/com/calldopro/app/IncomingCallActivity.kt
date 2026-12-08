@@ -44,6 +44,20 @@ class IncomingCallActivity : AppCompatActivity() {
 
         startPulseAnimation(viewPulseOuter, 1.22f, 1200L)
         startPulseAnimation(viewPulseInner, 1.14f, 900L)
+        android.animation.ObjectAnimator.ofFloat(viewPulseOuter, android.view.View.ROTATION, 0f, 360f).apply {
+            duration = 14000L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            start()
+            animators.add(this)
+        }
+        android.animation.ObjectAnimator.ofFloat(viewPulseInner, android.view.View.ROTATION, 360f, 0f).apply {
+            duration = 10000L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            start()
+            animators.add(this)
+        }
 
         val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
         ringtone = RingtoneManager.getRingtone(applicationContext, ringtoneUri)

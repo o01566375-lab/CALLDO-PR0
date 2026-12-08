@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
+    <!-- Offset Pencil Shadow Stroke -->
+    <item
+        android:left="3dp"
+        android:top="3dp"
+        android:right="0dp"
+        android:bottom="0dp">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:startColor="#667C4DFF"
-                android:centerColor="#3326354D"
-                android:endColor="#6600E5FF" />
-            <corners android:radius="20dp" />
+            <solid android:color="#141E293B" />
+            <stroke android:width="1.2dp" android:color="#661E293B" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
+    <!-- Main Paper Card -->
     <item
-        android:left="1.2dp"
-        android:top="1.2dp"
-        android:right="1.2dp"
-        android:bottom="1.2dp">
+        android:left="0dp"
+        android:top="0dp"
+        android:right="3dp"
+        android:bottom="3dp">
         <shape android:shape="rectangle">
-            <solid android:color="#0E1422" />
-            <corners android:radius="19dp" />
+            <solid android:color="#FFFDF8" />
+            <stroke android:width="1.6dp" android:color="#1E293B" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 </layer-list>
