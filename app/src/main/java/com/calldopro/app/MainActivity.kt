@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         val showStudioInfo = {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("The 13th Star Lab Studio")
-                .setMessage("CallDo Pro v1.1 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
+                .setMessage("Rem v1.1 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
                 .setPositiveButton("Close", null)
                 .show()
         }

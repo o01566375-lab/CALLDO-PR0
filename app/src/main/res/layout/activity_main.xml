@@ -39,7 +39,7 @@
                     style="@style/HudTitleText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="CALLDO PRO"
+                    android:text="REM"
                     android:textColor="#FFFFFF"
                     android:textSize="28sp" />
             </LinearLayout>
@@ -265,7 +265,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="monospace"
-                android:text="CALLDO PRO // v1.1"
+                android:text="REM // v1.1"
                 android:textColor="#475569"
                 android:textSize="10sp" />
         </LinearLayout>
