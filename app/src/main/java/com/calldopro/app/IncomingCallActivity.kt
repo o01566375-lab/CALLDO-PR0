@@ -6,9 +6,16 @@ import android.animation.ValueAnimator
 import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
+import android.view.animation.LinearInterpolator
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -22,11 +29,29 @@ class IncomingCallActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            )
+        }
         setContentView(R.layout.activity_incoming_call)
 
         val callerName = intent.getStringExtra("CALLER_NAME") ?: "Reminder"
-        val callerNumber = intent.getStringExtra("CALLER_NUMBER") ?: "Priority Alert"
+        val callerNumber = intent.getStringExtra("CALLER_NUMBER") ?: "Priority Note"
         val audioPath = intent.getStringExtra("AUDIO_PATH") ?: ""
+
+        val ivCallerBackground = findViewById<ImageView>(R.id.ivCallerBackground)
+        val bgFile = File(filesDir, "caller_bg.jpg")
+        if (bgFile.exists()) {
+            ivCallerBackground.setImageURI(Uri.fromFile(bgFile))
+            ivCallerBackground.visibility = View.VISIBLE
+        }
 
         val tvCallState = findViewById<TextView>(R.id.tvCallState)
         val tvCallerInitial = findViewById<TextView>(R.id.tvCallerInitial)
@@ -35,54 +60,67 @@ class IncomingCallActivity : AppCompatActivity() {
         val viewPulseOuter = findViewById<View>(R.id.viewPulseOuter)
         val viewPulseInner = findViewById<View>(R.id.viewPulseInner)
         val layoutEqualizer = findViewById<LinearLayout>(R.id.layoutEqualizer)
-        val btnAnswer = findViewById<Button>(R.id.btnAnswer)
-        val btnDecline = findViewById<Button>(R.id.btnDecline)
+        val layoutHorizontalReceiver = findViewById<FrameLayout>(R.id.layoutHorizontalReceiver)
+        val ivSlideThumb = findViewById<ImageView>(R.id.ivSlideThumb)
+        val btnEndCall = findViewById<Button>(R.id.btnEndCall)
 
         tvDisplayCallerName.text = callerName
         tvDisplayCallerNumber.text = callerNumber
-        tvCallerInitial.text = callerName.trim().firstOrNull()?.uppercase() ?: "C"
+        tvCallerInitial.text = callerName.trim().firstOrNull()?.uppercase() ?: "R"
 
-        startPulseAnimation(viewPulseOuter, 1.22f, 1200L)
-        startPulseAnimation(viewPulseInner, 1.14f, 900L)
-        android.animation.ObjectAnimator.ofFloat(viewPulseOuter, android.view.View.ROTATION, 0f, 360f).apply {
-            duration = 14000L
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            interpolator = android.view.animation.LinearInterpolator()
-            start()
-            animators.add(this)
-        }
-        android.animation.ObjectAnimator.ofFloat(viewPulseInner, android.view.View.ROTATION, 360f, 0f).apply {
-            duration = 10000L
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            interpolator = android.view.animation.LinearInterpolator()
-            start()
-            animators.add(this)
-        }
+        startPulseAnimation(viewPulseOuter, 1.20f, 1200L)
+        startPulseAnimation(viewPulseInner, 1.12f, 900L)
+        startRotation(viewPulseOuter, 0f, 360f, 14000L)
+        startRotation(viewPulseInner, 360f, 0f, 10000L)
 
         val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
         ringtone = RingtoneManager.getRingtone(applicationContext, ringtoneUri)
         ringtone?.play()
 
-        btnAnswer.setOnClickListener {
-            ringtone?.stop()
-            btnAnswer.visibility = View.GONE
-            btnDecline.text = "END CALL"
-            tvCallState.text = "CONNECTED // PLAYING VOICE NOTE"
-            layoutEqualizer.visibility = View.VISIBLE
-            startEqualizerAnimation()
-            playVoiceNote(audioPath, tvCallState, layoutEqualizer)
+        var startRawX = 0f
+        ivSlideThumb.setOnTouchListener { view, event ->
+            val maxSlide = (layoutHorizontalReceiver.width - view.width) / 2f - 8f
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startRawX = event.rawX - view.translationX
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val delta = (event.rawX - startRawX).coerceIn(-maxSlide, maxSlide)
+                    view.translationX = delta
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    when {
+                        view.translationX >= maxSlide * 0.72f -> {
+                            ringtone?.stop()
+                            layoutHorizontalReceiver.visibility = View.GONE
+                            btnEndCall.visibility = View.VISIBLE
+                            tvCallState.text = "CONNECTED // PLAYING AUDIO"
+                            layoutEqualizer.visibility = View.VISIBLE
+                            startEqualizerAnimation()
+                            playVoiceNote(audioPath, tvCallState, layoutEqualizer)
+                        }
+                        view.translationX <= -maxSlide * 0.72f -> {
+                            cleanupAndFinish()
+                        }
+                        else -> {
+                            view.animate().translationX(0f).setDuration(180L).start()
+                        }
+                    }
+                    true
+                }
+                else -> false
+            }
         }
 
-        btnDecline.setOnClickListener {
-            cleanupAndFinish()
-        }
+        btnEndCall.setOnClickListener { cleanupAndFinish() }
     }
 
     private fun startPulseAnimation(target: View, maxScale: Float, durationMs: Long) {
-        val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, maxScale)
-        val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, maxScale)
-        val alpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 0.15f)
-        ObjectAnimator.ofPropertyValuesHolder(target, scaleX, scaleY, alpha).apply {
+        val sx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, maxScale)
+        val sy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, maxScale)
+        ObjectAnimator.ofPropertyValuesHolder(target, sx, sy).apply {
             duration = durationMs
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
@@ -91,12 +129,20 @@ class IncomingCallActivity : AppCompatActivity() {
         }
     }
 
+    private fun startRotation(target: View, fromDeg: Float, toDeg: Float, durationMs: Long) {
+        ObjectAnimator.ofFloat(target, View.ROTATION, fromDeg, toDeg).apply {
+            duration = durationMs
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            start()
+            animators.add(this)
+        }
+    }
+
     private fun startEqualizerAnimation() {
-        val bars = listOf(R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5)
-        bars.forEachIndexed { index, id ->
-            val bar = findViewById<View>(id)
-            ObjectAnimator.ofFloat(bar, View.SCALE_Y, 0.3f, 1.3f).apply {
-                duration = 260L + (index * 70L)
+        listOf(R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5).forEachIndexed { i, id ->
+            ObjectAnimator.ofFloat(findViewById<View>(id), View.SCALE_Y, 0.3f, 1.3f).apply {
+                duration = 260L + (i * 70L)
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
                 start()
@@ -108,17 +154,16 @@ class IncomingCallActivity : AppCompatActivity() {
     private fun playVoiceNote(path: String, statusView: TextView, eqLayout: LinearLayout) {
         val file = File(path)
         if (!file.exists()) {
-            statusView.text = "CONNECTED (NO VOICE NOTE RECORDED)"
+            statusView.text = "CONNECTED (NO AUDIO SELECTED)"
             eqLayout.visibility = View.INVISIBLE
             return
         }
-
         mediaPlayer = MediaPlayer().apply {
             setDataSource(path)
             prepare()
             start()
             setOnCompletionListener {
-                statusView.text = "VOICE TRANSMISSION COMPLETE"
+                statusView.text = "AUDIO PLAYBACK COMPLETE"
                 eqLayout.visibility = View.INVISIBLE
             }
         }

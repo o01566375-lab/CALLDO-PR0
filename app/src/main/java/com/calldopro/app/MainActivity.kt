@@ -48,11 +48,76 @@ class MainActivity : AppCompatActivity() {
         val btnPickTime = findViewById<Button>(R.id.btnPickTime)
         val tvSelectedDateTime = findViewById<TextView>(R.id.tvSelectedDateTime)
         val switchRepeatDaily = findViewById<SwitchMaterial>(R.id.switchRepeatDaily)
+        val tvWallpaperStatus = findViewById<TextView>(R.id.tvWallpaperStatus)
+        if (java.io.File(filesDir, "caller_bg.jpg").exists()) {
+            tvWallpaperStatus.text = "BG: CUSTOM WALLPAPER ACTIVE"
+        }
+
+        val pickAudioLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+        ) { uri ->
+            if (uri != null) {
+                val dest = java.io.File(filesDir, "voice_note.m4a")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                audioFilePath = dest.absolutePath
+                findViewById<TextView>(R.id.tvRecordStatus).text = "AUDIO: IMPORTED DEVICE FILE"
+                Toast.makeText(this, "Audio file attached!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val pickWallpaperLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+        ) { uri ->
+            if (uri != null) {
+                val dest = java.io.File(filesDir, "caller_bg.jpg")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                tvWallpaperStatus.text = "BG: CUSTOM WALLPAPER ACTIVE"
+                Toast.makeText(this, "Caller background updated!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        findViewById<android.view.View>(R.id.btnPickAudio).setOnClickListener {
+            pickAudioLauncher.launch("audio/*")
+        }
+
+        findViewById<android.view.View>(R.id.btnPickWallpaper).setOnClickListener {
+            pickWallpaperLauncher.launch("image/*")
+        }
+
+        findViewById<android.view.View>(R.id.btnPatchNotes).setOnClickListener {
+            val notes = """
+                REM v1.2 — DARK SKETCH EDITION
+                • Added MP3 / M4A device audio import
+                • Added custom caller background wallpaper
+                • Added horizontal slide-to-answer/decline receiver
+                • Added black sketchbook canvas with corner pencil hatching
+                • Added Patch Notes reader icon
+
+                REM v1.1 — HOTFIX & REBRAND
+                • Renamed app to Rem with custom character icon
+                • Fixed lock screen & home screen wake-up triggers
+                • Fixed radar animation square clipping
+                • Replaced emojis with hand-drawn vector icons
+
+                REM v1.0 — INITIAL LAUNCH
+                • Custom caller ID, voice note recording & daily repeat alarms
+            """.trimIndent()
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Rem Patch Notes")
+                .setMessage(notes)
+                .setPositiveButton("Close", null)
+                .show()
+        }
+
         val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
         val showStudioInfo = {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("The 13th Star Lab Studio")
-                .setMessage("Rem v1.1 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
+                .setMessage("Rem v1.2 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
                 .setPositiveButton("Close", null)
                 .show()
         }

@@ -1,28 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Warm Cream Paper Base -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FAF7F0" />
+            <solid android:color="#090A0E" />
         </shape>
     </item>
-    <!-- Red Left Notebook Margin Line -->
-    <item android:left="26dp" android:right="0dp">
-        <shape android:shape="rectangle">
-            <size android:width="1.5dp" />
-            <solid android:color="#44E11D48" />
-        </shape>
-    </item>
-    <!-- Outer Graphite Sketch Frame -->
     <item
         android:left="8dp"
         android:top="8dp"
         android:right="8dp"
         android:bottom="8dp">
         <shape android:shape="rectangle">
+            <solid android:color="#0D0F14" />
+            <stroke android:width="1.5dp" android:color="#475569" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item
+        android:left="12dp"
+        android:top="12dp"
+        android:right="12dp"
+        android:bottom="12dp">
+        <shape android:shape="rectangle">
             <solid android:color="@android:color/transparent" />
-            <stroke android:width="1.5dp" android:color="#27303F" />
-            <corners android:radius="14dp" />
+            <stroke android:width="0.9dp" android:color="#3394A3B8" android:dashWidth="8dp" android:dashGap="5dp" />
+            <corners android:radius="13dp" />
         </shape>
     </item>
 </layer-list>

@@ -4,17 +4,43 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_notebook_paper"
     android:clipChildren="false"
-    android:clipToPadding="false"
-    android:padding="22dp">
+    android:clipToPadding="false">
+
+    <!-- Custom User Caller Wallpaper -->
+    <ImageView
+        android:id="@+id/ivCallerBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.45"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <!-- Corner Pencil Shading Scratches -->
+    <ImageView
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_margin="12dp"
+        android:src="@drawable/ic_pencil_scratch_tl" />
+
+    <ImageView
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="12dp"
+        android:src="@drawable/ic_pencil_scratch_br" />
 
     <LinearLayout
         android:id="@+id/topHudBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="28dp"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="12dp">
 
         <TextView
             style="@style/HudSectionTag"
@@ -29,7 +55,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="6dp"
             android:text="THE 13TH STAR LAB STUDIO"
-            android:textColor="#1E293B"
+            android:textColor="#E2E8F0"
             android:textSize="10sp" />
 
         <TextView
@@ -39,7 +65,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="INCOMING SKETCH CALL..."
-            android:textColor="#E11D48"
+            android:textColor="#7DD3FC"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -50,7 +76,8 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <FrameLayout
             android:layout_width="240dp"
@@ -82,7 +109,7 @@
                 android:background="@drawable/bg_avatar_core"
                 android:gravity="center"
                 android:text="R"
-                android:textColor="#1E293B"
+                android:textColor="#F8FAFC"
                 android:textSize="40sp" />
         </FrameLayout>
 
@@ -93,7 +120,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Caller Name"
-            android:textColor="#1E293B"
+            android:textColor="#F8FAFC"
             android:textSize="34sp" />
 
         <TextView
@@ -104,7 +131,7 @@
             android:fontFamily="monospace"
             android:letterSpacing="0.06"
             android:text="Priority Note"
-            android:textColor="#475569"
+            android:textColor="#94A3B8"
             android:textSize="15sp" />
 
         <LinearLayout
@@ -116,41 +143,68 @@
             android:orientation="horizontal"
             android:visibility="invisible">
 
-            <View android:id="@+id/bar1" android:layout_width="6dp" android:layout_height="28dp" android:layout_margin="4dp" android:background="#0284C7" />
-            <View android:id="@+id/bar2" android:layout_width="6dp" android:layout_height="36dp" android:layout_margin="4dp" android:background="#E11D48" />
-            <View android:id="@+id/bar3" android:layout_width="6dp" android:layout_height="24dp" android:layout_margin="4dp" android:background="#1E293B" />
-            <View android:id="@+id/bar4" android:layout_width="6dp" android:layout_height="34dp" android:layout_margin="4dp" android:background="#E11D48" />
-            <View android:id="@+id/bar5" android:layout_width="6dp" android:layout_height="26dp" android:layout_margin="4dp" android:background="#0284C7" />
+            <View android:id="@+id/bar1" android:layout_width="6dp" android:layout_height="28dp" android:layout_margin="4dp" android:background="#7DD3FC" />
+            <View android:id="@+id/bar2" android:layout_width="6dp" android:layout_height="36dp" android:layout_margin="4dp" android:background="#F472B6" />
+            <View android:id="@+id/bar3" android:layout_width="6dp" android:layout_height="24dp" android:layout_margin="4dp" android:background="#F8FAFC" />
+            <View android:id="@+id/bar4" android:layout_width="6dp" android:layout_height="34dp" android:layout_margin="4dp" android:background="#F472B6" />
+            <View android:id="@+id/bar5" android:layout_width="6dp" android:layout_height="26dp" android:layout_margin="4dp" android:background="#7DD3FC" />
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Horizontal Call Receiver Track -->
+    <FrameLayout
+        android:id="@+id/layoutHorizontalReceiver"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="68dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginBottom="28dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="40dp"
+        android:background="@drawable/bg_slider_track"
+        android:padding="6dp">
 
-        <Button
-            android:id="@+id/btnDecline"
-            style="@style/HudTitleText"
-            android:layout_width="136dp"
-            android:layout_height="58dp"
+        <TextView
+            style="@style/HudSectionTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="18dp"
+            android:text="&lt;&lt; DECLINE"
+            android:textColor="#FB7185"
+            android:textSize="11sp" />
+
+        <TextView
+            style="@style/HudSectionTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
             android:layout_marginEnd="18dp"
-            android:backgroundTint="#FB7185"
-            android:text="DECLINE"
-            android:textColor="#1E293B"
-            android:textSize="15sp" />
+            android:text="ANSWER &gt;&gt;"
+            android:textColor="#6EE7B7"
+            android:textSize="11sp" />
 
-        <Button
-            android:id="@+id/btnAnswer"
-            style="@style/HudTitleText"
-            android:layout_width="136dp"
-            android:layout_height="58dp"
-            android:backgroundTint="#6EE7B7"
-            android:text="ANSWER"
-            android:textColor="#1E293B"
-            android:textSize="15sp" />
-    </LinearLayout>
+        <ImageView
+            android:id="@+id/ivSlideThumb"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_neon_primary"
+            android:padding="15dp"
+            android:src="@drawable/ic_phone_slider" />
+    </FrameLayout>
+
+    <!-- End Call Button (Shown after sliding to Answer) -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnEndCall"
+        style="@style/HudTitleText"
+        android:layout_width="180dp"
+        android:layout_height="56dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="44dp"
+        android:backgroundTint="#FB7185"
+        android:text="END CALL"
+        android:textColor="#090A0E"
+        android:textSize="15sp"
+        android:visibility="gone" />
 </RelativeLayout>
