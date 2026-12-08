@@ -1,0 +1,210 @@
+package com.calldopro.app
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.DatePickerDialog
+import android.app.PendingIntent
+import android.app.TimePickerDialog
+import android.content.Context
+import android.content.Intent
+import android.media.MediaRecorder
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import com.google.android.material.switchmaterial.SwitchMaterial
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private var recorder: MediaRecorder? = null
+    private var isRecording = false
+    private lateinit var audioFilePath: String
+    private val selectedCalendar: Calendar = Calendar.getInstance().apply {
+        add(Calendar.MINUTE, 1)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        audioFilePath = "${filesDir.absolutePath}/custom_voice_note.m4a"
+        requestAppPermissions()
+
+        val etCallerName = findViewById<EditText>(R.id.etCallerName)
+        val etCallerNumber = findViewById<EditText>(R.id.etCallerNumber)
+        val btnRecord = findViewById<Button>(R.id.btnRecord)
+        val tvRecordStatus = findViewById<TextView>(R.id.tvRecordStatus)
+        val btnPickDate = findViewById<Button>(R.id.btnPickDate)
+        val btnPickTime = findViewById<Button>(R.id.btnPickTime)
+        val tvSelectedDateTime = findViewById<TextView>(R.id.tvSelectedDateTime)
+        val switchRepeatDaily = findViewById<SwitchMaterial>(R.id.switchRepeatDaily)
+        val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
+
+        updateDateTimeLabel(tvSelectedDateTime, switchRepeatDaily.isChecked)
+
+        btnRecord.setOnClickListener {
+            if (!isRecording) {
+                startRecording()
+                btnRecord.text = "⏹️ Stop Recording"
+                tvRecordStatus.text = "Recording voice note..."
+            } else {
+                stopRecording()
+                btnRecord.text = "🎙️ Re-record Voice Note"
+                tvRecordStatus.text = "Saved: custom_voice_note.m4a"
+            }
+        }
+
+        btnPickDate.setOnClickListener {
+            DatePickerDialog(
+                this,
+                { _, year, month, dayOfMonth ->
+                    selectedCalendar.set(Calendar.YEAR, year)
+                    selectedCalendar.set(Calendar.MONTH, month)
+                    selectedCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                    updateDateTimeLabel(tvSelectedDateTime, switchRepeatDaily.isChecked)
+                },
+                selectedCalendar.get(Calendar.YEAR),
+                selectedCalendar.get(Calendar.MONTH),
+                selectedCalendar.get(Calendar.DAY_OF_MONTH)
+            ).apply {
+                datePicker.minDate = System.currentTimeMillis() - 1000
+                show()
+            }
+        }
+
+        btnPickTime.setOnClickListener {
+            TimePickerDialog(
+                this,
+                { _, hourOfDay, minute ->
+                    selectedCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
+                    selectedCalendar.set(Calendar.MINUTE, minute)
+                    selectedCalendar.set(Calendar.SECOND, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+                    updateDateTimeLabel(tvSelectedDateTime, switchRepeatDaily.isChecked)
+                },
+                selectedCalendar.get(Calendar.HOUR_OF_DAY),
+                selectedCalendar.get(Calendar.MINUTE),
+                false
+            ).show()
+        }
+
+        switchRepeatDaily.setOnCheckedChangeListener { _, isChecked ->
+            btnPickDate.isEnabled = !isChecked
+            btnPickDate.alpha = if (isChecked) 0.5f else 1.0f
+            updateDateTimeLabel(tvSelectedDateTime, isChecked)
+        }
+
+        btnScheduleCall.setOnClickListener {
+            val name = etCallerName.text.toString().ifBlank { "Reminder Call" }
+            val number = etCallerNumber.text.toString().ifBlank { "Priority Alert" }
+            val isDaily = switchRepeatDaily.isChecked
+
+            val triggerCal = selectedCalendar.clone() as Calendar
+            if (isDaily) {
+                val now = Calendar.getInstance()
+                triggerCal.set(Calendar.YEAR, now.get(Calendar.YEAR))
+                triggerCal.set(Calendar.MONTH, now.get(Calendar.MONTH))
+                triggerCal.set(Calendar.DAY_OF_MONTH, now.get(Calendar.DAY_OF_MONTH))
+                if (triggerCal.timeInMillis <= System.currentTimeMillis()) {
+                    triggerCal.add(Calendar.DAY_OF_YEAR, 1)
+                }
+            } else if (triggerCal.timeInMillis <= System.currentTimeMillis()) {
+                Toast.makeText(this, "Please select a future date and time", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            scheduleCall(name, number, audioFilePath, triggerCal.timeInMillis, isDaily)
+        }
+    }
+
+    private fun updateDateTimeLabel(label: TextView, isDaily: Boolean) {
+        if (isDaily) {
+            val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+            label.text = "Repeats Daily at ${timeFormat.format(selectedCalendar.time)}"
+        } else {
+            val dateTimeFormat = SimpleDateFormat("EEE, dd MMM yyyy • hh:mm a", Locale.getDefault())
+            label.text = "Scheduled: ${dateTimeFormat.format(selectedCalendar.time)}"
+        }
+    }
+
+    private fun startRecording() {
+        recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            MediaRecorder(this)
+        } else {
+            @Suppress("DEPRECATION")
+            MediaRecorder()
+        }.apply {
+            setAudioSource(MediaRecorder.AudioSource.MIC)
+            setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            setOutputFile(audioFilePath)
+            prepare()
+            start()
+        }
+        isRecording = true
+    }
+
+    private fun stopRecording() {
+        recorder?.apply {
+            stop()
+            release()
+        }
+        recorder = null
+        isRecording = false
+    }
+
+    private fun scheduleCall(
+        name: String,
+        number: String,
+        audioPath: String,
+        triggerTimeMillis: Long,
+        isDaily: Boolean
+    ) {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
+            Toast.makeText(this, "Please allow Exact Alarms and try again", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val intent = Intent(this, CallAlarmReceiver::class.java).apply {
+            putExtra("CALLER_NAME", name)
+            putExtra("CALLER_NUMBER", number)
+            putExtra("AUDIO_PATH", audioPath)
+            putExtra("IS_DAILY", isDaily)
+            putExtra("TRIGGER_TIME", triggerTimeMillis)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            this,
+            1001,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTimeMillis, pendingIntent)
+
+        val formatted = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(triggerTimeMillis)
+        val suffix = if (isDaily) " (Repeats Daily)" else ""
+        Toast.makeText(this, "Call set for $formatted$suffix", Toast.LENGTH_LONG).show()
+    }
+
+    private fun requestAppPermissions() {
+        val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        ActivityCompat.requestPermissions(this, permissions.toTypedArray(), 200)
+    }
+}
