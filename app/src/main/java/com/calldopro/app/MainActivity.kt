@@ -37,6 +37,36 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val layoutBootLoader = findViewById<android.view.View>(R.id.layoutBootLoader)
+        val viewLoaderRing = findViewById<android.view.View>(R.id.viewLoaderRing)
+        val ivLoaderStar = findViewById<android.view.View>(R.id.ivLoaderStar)
+        val viewLoaderFill = findViewById<android.view.View>(R.id.viewLoaderFill)
+
+        android.animation.ObjectAnimator.ofFloat(viewLoaderRing, android.view.View.ROTATION, 0f, 360f).apply {
+            duration = 1200L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            start()
+        }
+        android.animation.ObjectAnimator.ofFloat(ivLoaderStar, android.view.View.ALPHA, 0.4f, 1.0f).apply {
+            duration = 500L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.REVERSE
+            start()
+        }
+        viewLoaderFill.pivotX = 0f
+        viewLoaderFill.animate()
+            .scaleX(1f)
+            .setDuration(1050L)
+            .withEndAction {
+                layoutBootLoader.animate()
+                    .alpha(0f)
+                    .setDuration(260L)
+                    .withEndAction { layoutBootLoader.visibility = android.view.View.GONE }
+                    .start()
+            }
+            .start()
+
         audioFilePath = "${filesDir.absolutePath}/custom_voice_note.m4a"
         requestAppPermissions()
 

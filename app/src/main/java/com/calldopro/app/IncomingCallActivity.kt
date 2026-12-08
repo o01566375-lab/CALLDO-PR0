@@ -23,7 +23,7 @@ import java.io.File
 
 class IncomingCallActivity : AppCompatActivity() {
 
-    private var ringtone: Ringtone? = null
+    private var ringtonePlayer: MediaPlayer? = null
     private var mediaPlayer: MediaPlayer? = null
     private val animators = mutableListOf<ObjectAnimator>()
 
@@ -74,8 +74,19 @@ class IncomingCallActivity : AppCompatActivity() {
         startRotation(viewPulseInner, 360f, 0f, 10000L)
 
         val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        ringtone = RingtoneManager.getRingtone(applicationContext, ringtoneUri)
-        ringtone?.play()
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        ringtonePlayer = MediaPlayer().apply {
+            setDataSource(applicationContext, ringtoneUri)
+            setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            isLooping = true
+            prepare()
+            start()
+        }
 
         var startRawX = 0f
         ivSlideThumb.setOnTouchListener { view, event ->
@@ -93,7 +104,7 @@ class IncomingCallActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     when {
                         view.translationX >= maxSlide * 0.72f -> {
-                            ringtone?.stop()
+                            ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
                             layoutHorizontalReceiver.visibility = View.GONE
                             btnEndCall.visibility = View.VISIBLE
                             tvCallState.text = "CONNECTED // PLAYING AUDIO"
@@ -170,7 +181,7 @@ class IncomingCallActivity : AppCompatActivity() {
     }
 
     private fun cleanupAndFinish() {
-        ringtone?.stop()
+        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
         mediaPlayer = null
@@ -179,7 +190,7 @@ class IncomingCallActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        ringtone?.stop()
+        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
     }

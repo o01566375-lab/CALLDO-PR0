@@ -347,4 +347,77 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+    <!-- Secret Boot Loading Animation Overlay -->
+    <LinearLayout
+        android:id="@+id/layoutBootLoader"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#090A0E"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <FrameLayout
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_marginBottom="18dp">
+
+            <View
+                android:id="@+id/viewLoaderRing"
+                android:layout_width="116dp"
+                android:layout_height="116dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_radar_ring" />
+
+            <ImageView
+                android:id="@+id/ivLoaderStar"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_studio_star" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/HudTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="REM"
+            android:textColor="#F8FAFC"
+            android:textSize="28sp" />
+
+        <TextView
+            style="@style/HudSectionTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="SKETCHING WORKSPACE..."
+            android:textColor="#7DD3FC"
+            android:textSize="10sp" />
+
+        <FrameLayout
+            android:layout_width="180dp"
+            android:layout_height="6dp"
+            android:background="@drawable/bg_hud_input">
+
+            <View
+                android:id="@+id/viewLoaderFill"
+                android:layout_width="180dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_loading_bar"
+                android:pivotX="0"
+                android:scaleX="0.0" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/HudSectionTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="THE 13TH STAR LAB STUDIO"
+            android:textColor="#64748B"
+            android:textSize="9sp" />
+    </LinearLayout>
 </FrameLayout>
