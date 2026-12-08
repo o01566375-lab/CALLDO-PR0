@@ -118,6 +118,33 @@ class MainActivity : AppCompatActivity() {
             pickWallpaperLauncher.launch("image/*")
         }
 
+        findViewById<android.view.View>(R.id.btnSettings).setOnClickListener {
+            val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+            val container = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(60, 36, 60, 20)
+            }
+            val vibSwitch = com.google.android.material.switchmaterial.SwitchMaterial(this).apply {
+                text = "Vibrate on Incoming Call"
+                textSize = 16f
+                isChecked = prefs.getBoolean("vibrate_enabled", true)
+                setOnCheckedChangeListener { _, isChecked ->
+                    prefs.edit().putBoolean("vibrate_enabled", isChecked).apply()
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (isChecked) "Call vibration ON" else "Call vibration OFF",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            container.addView(vibSwitch)
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Rem Settings")
+                .setView(container)
+                .setPositiveButton("Done", null)
+                .show()
+        }
+
         findViewById<android.view.View>(R.id.btnPatchNotes).setOnClickListener {
             val notes = """
                 REM v1.2 — DARK SKETCH EDITION

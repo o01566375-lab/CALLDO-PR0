@@ -24,6 +24,7 @@ import java.io.File
 class IncomingCallActivity : AppCompatActivity() {
 
     private var ringtonePlayer: MediaPlayer? = null
+    private var vibrator: android.os.Vibrator? = null
     private var mediaPlayer: MediaPlayer? = null
     private val animators = mutableListOf<ObjectAnimator>()
 
@@ -73,6 +74,24 @@ class IncomingCallActivity : AppCompatActivity() {
         startRotation(viewPulseOuter, 0f, 360f, 14000L)
         startRotation(viewPulseInner, 360f, 0f, 10000L)
 
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        if (prefs.getBoolean("vibrate_enabled", true)) {
+            vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
+                vm.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            }
+            val pattern = longArrayOf(0L, 700L, 500L)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator?.vibrate(android.os.VibrationEffect.createWaveform(pattern, 0))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(pattern, 0)
+            }
+        }
+
         val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         ringtonePlayer = MediaPlayer().apply {
@@ -104,7 +123,7 @@ class IncomingCallActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     when {
                         view.translationX >= maxSlide * 0.72f -> {
-                            ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
+                            ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
                             layoutHorizontalReceiver.visibility = View.GONE
                             btnEndCall.visibility = View.VISIBLE
                             tvCallState.text = "CONNECTED // PLAYING AUDIO"
@@ -181,7 +200,7 @@ class IncomingCallActivity : AppCompatActivity() {
     }
 
     private fun cleanupAndFinish() {
-        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
+        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
         mediaPlayer = null
@@ -190,7 +209,7 @@ class IncomingCallActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null
+        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
     }
