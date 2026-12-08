@@ -49,6 +49,15 @@ class MainActivity : AppCompatActivity() {
         val tvSelectedDateTime = findViewById<TextView>(R.id.tvSelectedDateTime)
         val switchRepeatDaily = findViewById<SwitchMaterial>(R.id.switchRepeatDaily)
         val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
+        val showStudioInfo = {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("The 13th Star Lab Studio")
+                .setMessage("CallDo Pro v1.1 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
+                .setPositiveButton("Close", null)
+                .show()
+        }
+        findViewById<android.view.View>(R.id.layoutStudioFooter).setOnClickListener { showStudioInfo() }
+        findViewById<android.view.View>(R.id.tvTopStudioBadge).setOnClickListener { showStudioInfo() }
 
         updateDateTimeLabel(tvSelectedDateTime, switchRepeatDaily.isChecked)
 
