@@ -7,17 +7,26 @@ import android.app.PendingIntent
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.media.MediaRecorder
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import com.google.android.material.switchmaterial.SwitchMaterial
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -27,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private var recorder: MediaRecorder? = null
     private var isRecording = false
     private lateinit var audioFilePath: String
+    private var settingsRingtoneStatusView: TextView? = null
     private val selectedCalendar: Calendar = Calendar.getInstance().apply {
         add(Calendar.MINUTE, 1)
         set(Calendar.SECOND, 0)
@@ -37,18 +47,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val layoutBootLoader = findViewById<android.view.View>(R.id.layoutBootLoader)
-        val viewLoaderRing = findViewById<android.view.View>(R.id.viewLoaderRing)
-        val ivLoaderStar = findViewById<android.view.View>(R.id.ivLoaderStar)
-        val viewLoaderFill = findViewById<android.view.View>(R.id.viewLoaderFill)
+        val layoutBootLoader = findViewById<View>(R.id.layoutBootLoader)
+        val viewLoaderRing = findViewById<View>(R.id.viewLoaderRing)
+        val ivLoaderStar = findViewById<View>(R.id.ivLoaderStar)
+        val viewLoaderFill = findViewById<View>(R.id.viewLoaderFill)
 
-        android.animation.ObjectAnimator.ofFloat(viewLoaderRing, android.view.View.ROTATION, 0f, 360f).apply {
+        android.animation.ObjectAnimator.ofFloat(viewLoaderRing, View.ROTATION, 0f, 360f).apply {
             duration = 1200L
             repeatCount = android.animation.ValueAnimator.INFINITE
             interpolator = android.view.animation.LinearInterpolator()
             start()
         }
-        android.animation.ObjectAnimator.ofFloat(ivLoaderStar, android.view.View.ALPHA, 0.4f, 1.0f).apply {
+        android.animation.ObjectAnimator.ofFloat(ivLoaderStar, View.ALPHA, 0.4f, 1.0f).apply {
             duration = 500L
             repeatCount = android.animation.ValueAnimator.INFINITE
             repeatMode = android.animation.ValueAnimator.REVERSE
@@ -62,12 +72,14 @@ class MainActivity : AppCompatActivity() {
                 layoutBootLoader.animate()
                     .alpha(0f)
                     .setDuration(260L)
-                    .withEndAction { layoutBootLoader.visibility = android.view.View.GONE }
+                    .withEndAction { layoutBootLoader.visibility = View.GONE }
                     .start()
             }
             .start()
 
-        audioFilePath = "${filesDir.absolutePath}/custom_voice_note.m4a"
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        audioFilePath = prefs.getString("active_audio_path", "${filesDir.absolutePath}/custom_voice_note.m4a")
+            ?: "${filesDir.absolutePath}/custom_voice_note.m4a"
         requestAppPermissions()
 
         val etCallerName = findViewById<EditText>(R.id.etCallerName)
@@ -79,54 +91,81 @@ class MainActivity : AppCompatActivity() {
         val tvSelectedDateTime = findViewById<TextView>(R.id.tvSelectedDateTime)
         val switchRepeatDaily = findViewById<SwitchMaterial>(R.id.switchRepeatDaily)
         val tvWallpaperStatus = findViewById<TextView>(R.id.tvWallpaperStatus)
-        if (java.io.File(filesDir, "caller_bg.jpg").exists()) {
-            tvWallpaperStatus.text = "BG: CUSTOM WALLPAPER ACTIVE"
+        val ivSelectedWallpaperPreview = findViewById<ImageView>(R.id.ivSelectedWallpaperPreview)
+
+        refreshWallpaperPreview(ivSelectedWallpaperPreview, tvWallpaperStatus)
+        refreshAudioStatus(tvRecordStatus)
+        refreshActiveReminderCard()
+
+        findViewById<View>(R.id.btnCancelActiveReminder).setOnClickListener {
+            cancelActiveReminder()
         }
 
         val pickAudioLauncher = registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+            ActivityResultContracts.OpenDocument()
         ) { uri ->
             if (uri != null) {
-                val dest = java.io.File(filesDir, "voice_note.m4a")
+                val displayName = resolveDisplayName(uri) ?: "imported_media"
+                val dest = File(filesDir, "voice_note.m4a")
                 contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
                 }
                 audioFilePath = dest.absolutePath
-                findViewById<TextView>(R.id.tvRecordStatus).text = "AUDIO: IMPORTED DEVICE FILE"
-                Toast.makeText(this, "Audio file attached!", Toast.LENGTH_SHORT).show()
+                prefs.edit()
+                    .putString("active_audio_path", audioFilePath)
+                    .putString("active_audio_label", displayName)
+                    .apply()
+                refreshAudioStatus(tvRecordStatus)
+                Toast.makeText(this, "Attached: $displayName", Toast.LENGTH_SHORT).show()
             }
         }
 
         val pickWallpaperLauncher = registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+            ActivityResultContracts.GetContent()
         ) { uri ->
             if (uri != null) {
-                val dest = java.io.File(filesDir, "caller_bg.jpg")
+                val displayName = resolveDisplayName(uri) ?: "caller_bg.jpg"
+                val dest = File(filesDir, "caller_bg.jpg")
                 contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
                 }
-                tvWallpaperStatus.text = "BG: CUSTOM WALLPAPER ACTIVE"
-                Toast.makeText(this, "Caller background updated!", Toast.LENGTH_SHORT).show()
+                prefs.edit().putString("active_wallpaper_label", displayName).apply()
+                refreshWallpaperPreview(ivSelectedWallpaperPreview, tvWallpaperStatus)
+                Toast.makeText(this, "Caller image: $displayName", Toast.LENGTH_SHORT).show()
             }
         }
 
-        findViewById<android.view.View>(R.id.btnPickAudio).setOnClickListener {
-            pickAudioLauncher.launch("audio/*")
+        val pickRingtoneLauncher = registerForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                val displayName = resolveDisplayName(uri) ?: "custom_ringtone"
+                val dest = File(filesDir, "custom_ringtone.m4a")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                prefs.edit().putString("custom_ringtone_label", displayName).apply()
+                settingsRingtoneStatusView?.text = "Active Tone: $displayName"
+                Toast.makeText(this, "Incoming tone updated!", Toast.LENGTH_SHORT).show()
+            }
         }
 
-        findViewById<android.view.View>(R.id.btnPickWallpaper).setOnClickListener {
+        findViewById<View>(R.id.btnPickAudio).setOnClickListener {
+            pickAudioLauncher.launch(arrayOf("audio/*", "video/mp4"))
+        }
+
+        findViewById<View>(R.id.btnPickWallpaper).setOnClickListener {
             pickWallpaperLauncher.launch("image/*")
         }
 
-        findViewById<android.view.View>(R.id.btnSettings).setOnClickListener {
-            val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
-            val container = android.widget.LinearLayout(this).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
+        findViewById<View>(R.id.btnSettings).setOnClickListener {
+            val container = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 setPadding(60, 36, 60, 20)
             }
-            val vibSwitch = com.google.android.material.switchmaterial.SwitchMaterial(this).apply {
+            val vibSwitch = SwitchMaterial(this).apply {
                 text = "Vibrate on Incoming Call"
-                textSize = 16f
+                textSize = 15f
                 isChecked = prefs.getBoolean("vibrate_enabled", true)
                 setOnCheckedChangeListener { _, isChecked ->
                     prefs.edit().putBoolean("vibrate_enabled", isChecked).apply()
@@ -137,16 +176,56 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+            val toneTitle = TextView(this).apply {
+                text = "\nIncoming Caller Ringtone"
+                textSize = 15f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+            val toneLabel = prefs.getString("custom_ringtone_label", "System Default Ringtone")
+            val toneStatus = TextView(this).apply {
+                text = "Active Tone: $toneLabel"
+                textSize = 12f
+                setPadding(0, 6, 0, 14)
+            }
+            settingsRingtoneStatusView = toneStatus
+
+            val btnChangeTone = Button(this).apply {
+                text = "CHOOSE CUSTOM RINGTONE"
+                setOnClickListener { pickRingtoneLauncher.launch(arrayOf("audio/*", "video/mp4")) }
+            }
+            val btnResetTone = Button(this).apply {
+                text = "RESET TO DEFAULT RINGTONE"
+                setOnClickListener {
+                    File(filesDir, "custom_ringtone.m4a").delete()
+                    prefs.edit().remove("custom_ringtone_label").apply()
+                    toneStatus.text = "Active Tone: System Default Ringtone"
+                    Toast.makeText(this@MainActivity, "Reset to default ringtone", Toast.LENGTH_SHORT).show()
+                }
+            }
+
             container.addView(vibSwitch)
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            container.addView(toneTitle)
+            container.addView(toneStatus)
+            container.addView(btnChangeTone)
+            container.addView(btnResetTone)
+
+            AlertDialog.Builder(this)
                 .setTitle("Rem Settings")
                 .setView(container)
-                .setPositiveButton("Done", null)
+                .setPositiveButton("Done") { _, _ -> settingsRingtoneStatusView = null }
+                .setOnDismissListener { settingsRingtoneStatusView = null }
                 .show()
         }
 
-        findViewById<android.view.View>(R.id.btnPatchNotes).setOnClickListener {
+        findViewById<View>(R.id.btnPatchNotes).setOnClickListener {
             val notes = """
+                REM v1.3 — LIVE MONITOR & RINGTONE UPDATE
+                • Added Active Reminder card with live status & one-tap Cancel
+                • Added active MP3 / MP4 / Voice Recording file indicator
+                • Added live Caller Image thumbnail & filename preview
+                • Added customizable Incoming Caller Ringtone in Settings
+                • Upgraded incoming call screen with sonar waves & chevron shimmer
+
                 REM v1.2 — DARK SKETCH EDITION
                 • Added MP3 / M4A device audio import
                 • Added custom caller background wallpaper
@@ -163,7 +242,7 @@ class MainActivity : AppCompatActivity() {
                 REM v1.0 — INITIAL LAUNCH
                 • Custom caller ID, voice note recording & daily repeat alarms
             """.trimIndent()
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle("Rem Patch Notes")
                 .setMessage(notes)
                 .setPositiveButton("Close", null)
@@ -172,26 +251,31 @@ class MainActivity : AppCompatActivity() {
 
         val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
         val showStudioInfo = {
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle("The 13th Star Lab Studio")
-                .setMessage("Rem v1.2 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
+                .setMessage("Rem v1.3 (Futuristic HUD Edition)\n\nCrafted independently by The 13th Star Lab Studio.")
                 .setPositiveButton("Close", null)
                 .show()
         }
-        findViewById<android.view.View>(R.id.layoutStudioFooter).setOnClickListener { showStudioInfo() }
-        findViewById<android.view.View>(R.id.tvTopStudioBadge).setOnClickListener { showStudioInfo() }
+        findViewById<View>(R.id.layoutStudioFooter).setOnClickListener { showStudioInfo() }
+        findViewById<View>(R.id.tvTopStudioBadge).setOnClickListener { showStudioInfo() }
 
         updateDateTimeLabel(tvSelectedDateTime, switchRepeatDaily.isChecked)
 
         btnRecord.setOnClickListener {
             if (!isRecording) {
+                audioFilePath = "${filesDir.absolutePath}/custom_voice_note.m4a"
                 startRecording()
                 btnRecord.text = "STOP RECORDING"
-                tvRecordStatus.text = "Recording voice note..."
+                tvRecordStatus.text = "AUDIO: RECORDING LIVE VOICE NOTE..."
             } else {
                 stopRecording()
-                btnRecord.text = "RE-RECORD VOICE NOTE"
-                tvRecordStatus.text = "Saved: custom_voice_note.m4a"
+                btnRecord.text = "RE-RECORD"
+                prefs.edit()
+                    .putString("active_audio_path", audioFilePath)
+                    .putString("active_audio_label", "Voice Recording (custom_voice_note.m4a)")
+                    .apply()
+                refreshAudioStatus(tvRecordStatus)
             }
         }
 
@@ -256,6 +340,93 @@ class MainActivity : AppCompatActivity() {
 
             scheduleCall(name, number, audioFilePath, triggerCal.timeInMillis, isDaily)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshActiveReminderCard()
+    }
+
+    private fun resolveDisplayName(uri: Uri): String? {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0) return cursor.getString(idx)
+            }
+        }
+        return uri.lastPathSegment
+    }
+
+    private fun refreshWallpaperPreview(preview: ImageView, status: TextView) {
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        val bgFile = File(filesDir, "caller_bg.jpg")
+        if (bgFile.exists() && bgFile.length() > 0L) {
+            val bmp = BitmapFactory.decodeFile(bgFile.absolutePath)
+            if (bmp != null) preview.setImageBitmap(bmp)
+            val label = prefs.getString("active_wallpaper_label", "caller_bg.jpg")
+            status.text = "BG: $label"
+        } else {
+            preview.setImageResource(R.mipmap.ic_launcher_round)
+            status.text = "BG: DEFAULT DARK SKETCHBOOK"
+        }
+    }
+
+    private fun refreshAudioStatus(status: TextView) {
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        val file = File(audioFilePath)
+        if (file.exists() && file.length() > 0L) {
+            val label = prefs.getString("active_audio_label", file.name)
+            status.text = "ACTIVE AUDIO: $label"
+        } else {
+            status.text = "AUDIO: NONE (RECORD OR PICK MP3/MP4)"
+        }
+    }
+
+    private fun refreshActiveReminderCard() {
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        val tvTitle = findViewById<TextView>(R.id.tvActiveReminderTitle)
+        val tvDetails = findViewById<TextView>(R.id.tvActiveReminderDetails)
+        val btnCancel = findViewById<View>(R.id.btnCancelActiveReminder)
+
+        val hasActive = prefs.getBoolean("has_active_reminder", false)
+        val triggerTime = prefs.getLong("active_trigger_time", 0L)
+        val isDaily = prefs.getBoolean("active_is_daily", false)
+
+        if (hasActive && (isDaily || triggerTime > System.currentTimeMillis())) {
+            val name = prefs.getString("active_caller_name", "Reminder Call") ?: "Reminder Call"
+            val audioLabel = prefs.getString("active_audio_short", "No Audio") ?: "No Audio"
+            val fmt = if (isDaily) {
+                "Daily at " + SimpleDateFormat("hh:mm a", Locale.getDefault()).format(triggerTime)
+            } else {
+                SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(triggerTime)
+            }
+            tvTitle.text = "ACTIVE: $name"
+            tvDetails.text = "$fmt • Audio: $audioLabel"
+            btnCancel.visibility = View.VISIBLE
+        } else {
+            if (hasActive) prefs.edit().putBoolean("has_active_reminder", false).apply()
+            tvTitle.text = "NO ACTIVE REMINDER"
+            tvDetails.text = "Schedule a call below to activate"
+            btnCancel.visibility = View.GONE
+        }
+    }
+
+    private fun cancelActiveReminder() {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(this, CallAlarmReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            this,
+            1001,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
+        getSharedPreferences("rem_prefs", MODE_PRIVATE)
+            .edit()
+            .putBoolean("has_active_reminder", false)
+            .apply()
+        refreshActiveReminderCard()
+        Toast.makeText(this, "Active reminder cancelled", Toast.LENGTH_SHORT).show()
     }
 
     private fun updateDateTimeLabel(label: TextView, isDaily: Boolean) {
@@ -325,6 +496,24 @@ class MainActivity : AppCompatActivity() {
         )
 
         alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTimeMillis, pendingIntent)
+
+        val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
+        val file = File(audioPath)
+        val audioShort = if (file.exists() && file.length() > 0L) {
+            prefs.getString("active_audio_label", file.name) ?: file.name
+        } else {
+            "None"
+        }
+
+        prefs.edit()
+            .putBoolean("has_active_reminder", true)
+            .putString("active_caller_name", name)
+            .putLong("active_trigger_time", triggerTimeMillis)
+            .putBoolean("active_is_daily", isDaily)
+            .putString("active_audio_short", audioShort)
+            .apply()
+
+        refreshActiveReminderCard()
 
         val formatted = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(triggerTimeMillis)
         val suffix = if (isDaily) " (Repeats Daily)" else ""

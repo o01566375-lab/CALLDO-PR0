@@ -3,8 +3,8 @@ package com.calldopro.app
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -12,7 +12,8 @@ import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.LinearInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -69,19 +70,23 @@ class IncomingCallActivity : AppCompatActivity() {
         tvDisplayCallerNumber.text = callerNumber
         tvCallerInitial.text = callerName.trim().firstOrNull()?.uppercase() ?: "R"
 
-        startPulseAnimation(viewPulseOuter, 1.20f, 1200L)
-        startPulseAnimation(viewPulseInner, 1.12f, 900L)
-        startRotation(viewPulseOuter, 0f, 360f, 14000L)
-        startRotation(viewPulseInner, 360f, 0f, 10000L)
+        // Concentric pulsing sonar waves + avatar breathing
+        startSonarWave(viewPulseInner, 1.32f, 1500L, 0L)
+        startSonarWave(viewPulseOuter, 1.55f, 1500L, 550L)
+        startAvatarBreath(tvCallerInitial)
+
+        // Chevron shimmer on horizontal answer/decline bar
+        findViewById<View>(R.id.tvAnswerHint)?.let { startChevronShimmer(it, 10f, 0L) }
+        findViewById<View>(R.id.tvDeclineHint)?.let { startChevronShimmer(it, -10f, 350L) }
 
         val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
         if (prefs.getBoolean("vibrate_enabled", true)) {
             vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vm = getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
+                val vm = getSystemService(VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
                 vm.defaultVibrator
             } else {
                 @Suppress("DEPRECATION")
-                getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
             }
             val pattern = longArrayOf(0L, 700L, 500L)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -92,20 +97,7 @@ class IncomingCallActivity : AppCompatActivity() {
             }
         }
 
-        val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        ringtonePlayer = MediaPlayer().apply {
-            setDataSource(applicationContext, ringtoneUri)
-            setAudioAttributes(
-                android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            isLooping = true
-            prepare()
-            start()
-        }
+        startIncomingRingtone()
 
         var startRawX = 0f
         ivSlideThumb.setOnTouchListener { view, event ->
@@ -123,7 +115,7 @@ class IncomingCallActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     when {
                         view.translationX >= maxSlide * 0.72f -> {
-                            ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
+                            stopRingtoneAndVibration()
                             layoutHorizontalReceiver.visibility = View.GONE
                             btnEndCall.visibility = View.VISIBLE
                             tvCallState.text = "CONNECTED // PLAYING AUDIO"
@@ -147,23 +139,66 @@ class IncomingCallActivity : AppCompatActivity() {
         btnEndCall.setOnClickListener { cleanupAndFinish() }
     }
 
-    private fun startPulseAnimation(target: View, maxScale: Float, durationMs: Long) {
-        val sx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, maxScale)
-        val sy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, maxScale)
-        ObjectAnimator.ofPropertyValuesHolder(target, sx, sy).apply {
+    private fun startIncomingRingtone() {
+        val customTone = File(filesDir, "custom_ringtone.m4a")
+        val fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+
+        ringtonePlayer = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            if (customTone.exists() && customTone.length() > 0L) {
+                setDataSource(customTone.absolutePath)
+            } else {
+                setDataSource(applicationContext, fallbackUri)
+            }
+            isLooping = true
+            prepare()
+            start()
+        }
+    }
+
+    private fun startSonarWave(target: View, maxScale: Float, durationMs: Long, delayMs: Long) {
+        val sx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.88f, maxScale)
+        val sy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.88f, maxScale)
+        val alpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 0.0f)
+        ObjectAnimator.ofPropertyValuesHolder(target, sx, sy, alpha).apply {
             duration = durationMs
+            startDelay = delayMs
             repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
+            repeatMode = ValueAnimator.RESTART
+            interpolator = DecelerateInterpolator()
             start()
             animators.add(this)
         }
     }
 
-    private fun startRotation(target: View, fromDeg: Float, toDeg: Float, durationMs: Long) {
-        ObjectAnimator.ofFloat(target, View.ROTATION, fromDeg, toDeg).apply {
-            duration = durationMs
+    private fun startAvatarBreath(target: View) {
+        val sx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.97f, 1.04f)
+        val sy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.97f, 1.04f)
+        ObjectAnimator.ofPropertyValuesHolder(target, sx, sy).apply {
+            duration = 750L
             repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+            animators.add(this)
+        }
+    }
+
+    private fun startChevronShimmer(target: View, shiftX: Float, delayMs: Long) {
+        val tx = PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, shiftX)
+        val alpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.45f, 1.0f)
+        ObjectAnimator.ofPropertyValuesHolder(target, tx, alpha).apply {
+            duration = 950L
+            startDelay = delayMs
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
             start()
             animators.add(this)
         }
@@ -183,7 +218,7 @@ class IncomingCallActivity : AppCompatActivity() {
 
     private fun playVoiceNote(path: String, statusView: TextView, eqLayout: LinearLayout) {
         val file = File(path)
-        if (!file.exists()) {
+        if (!file.exists() || file.length() == 0L) {
             statusView.text = "CONNECTED (NO AUDIO SELECTED)"
             eqLayout.visibility = View.INVISIBLE
             return
@@ -199,8 +234,15 @@ class IncomingCallActivity : AppCompatActivity() {
         }
     }
 
+    private fun stopRingtoneAndVibration() {
+        ringtonePlayer?.stop()
+        ringtonePlayer?.release()
+        ringtonePlayer = null
+        vibrator?.cancel()
+    }
+
     private fun cleanupAndFinish() {
-        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
+        stopRingtoneAndVibration()
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
         mediaPlayer = null
@@ -209,7 +251,7 @@ class IncomingCallActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        ringtonePlayer?.stop(); ringtonePlayer?.release(); ringtonePlayer = null; vibrator?.cancel()
+        stopRingtoneAndVibration()
         animators.forEach { it.cancel() }
         mediaPlayer?.release()
     }

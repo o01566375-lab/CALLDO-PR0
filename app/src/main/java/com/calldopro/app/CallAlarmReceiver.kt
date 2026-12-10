@@ -18,8 +18,13 @@ class CallAlarmReceiver : BroadcastReceiver() {
         val isDaily = intent.getBooleanExtra("IS_DAILY", false)
         val previousTriggerTime = intent.getLongExtra("TRIGGER_TIME", System.currentTimeMillis())
 
+        val prefs = context.getSharedPreferences("rem_prefs", Context.MODE_PRIVATE)
         if (isDaily) {
+            val nextTriggerTime = previousTriggerTime + AlarmManager.INTERVAL_DAY
+            prefs.edit().putLong("active_trigger_time", nextTriggerTime).apply()
             scheduleNextDay(context, callerName, callerNumber, audioPath, previousTriggerTime)
+        } else {
+            prefs.edit().putBoolean("has_active_reminder", false).apply()
         }
 
         val callIntent = Intent(context, IncomingCallActivity::class.java).apply {
