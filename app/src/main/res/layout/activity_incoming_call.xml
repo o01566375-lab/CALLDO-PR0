@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090A0E"
+    android:background="#050608"
     android:clipChildren="false"
     android:clipToPadding="false">
 
@@ -14,36 +14,47 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <!-- Top Caller Header -->
+    <!-- Cyber-ASCII Top Caller Header -->
     <LinearLayout
         android:id="@+id/topCallerHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginTop="44dp"
+        android:layout_marginTop="42dp"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="16dp">
 
         <TextView
-            android:id="@+id/tvCallState"
-            style="@style/HudSectionTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="INCOMING CALL"
-            android:textColor="#7DD3FC"
+            android:layout_marginBottom="6dp"
+            android:fontFamily="monospace"
+            android:text="✦ ⋆ ── [ REM_LINK // ACTIVE ] ── ⋆ ✦"
+            android:textColor="#00F0FF"
             android:textSize="11sp" />
 
         <TextView
-            android:id="@+id/tvDisplayCallerName"
-            style="@style/HudTitleText"
+            android:id="@+id/tvCallState"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:fontFamily="monospace"
+            android:text="[●] INCOMING_VOICE_CALL"
+            android:textColor="#38BDF8"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDisplayCallerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="monospace"
             android:gravity="center"
             android:text="Rem"
             android:textColor="#FFFFFF"
-            android:textSize="34sp" />
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvDisplayCallerNumber"
@@ -51,9 +62,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="monospace"
-            android:text="Reminder Call"
+            android:text=":: Reminder Call ::"
             android:textColor="#CBD5E1"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="monospace"
+            android:text="▲ SLIDE_UP: DECLINE  |  SLIDE_DOWN: ANSWER ▼"
+            android:textColor="#94A3B8"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <!-- STAGE 1: Vertical Call Slider (Up = Decline, Down = Answer) -->
@@ -100,7 +120,6 @@
         android:paddingEnd="24dp"
         android:visibility="gone">
 
-        <!-- Row 1: Notes | Add call | Mute -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -109,21 +128,20 @@
 
             <LinearLayout android:id="@+id/btnActionNotes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_notes" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Notes" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Notes" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnActionAdd" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_add" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Add call" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Add call" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnActionMute" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:id="@+id/ivMuteIcon" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_mute" />
-                <TextView android:id="@+id/tvMuteLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Mute" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:id="@+id/tvMuteLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Mute" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Row 2: Record | Video call | Hold -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -132,21 +150,20 @@
 
             <LinearLayout android:id="@+id/btnActionRecord" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_record" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Record" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Record" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnActionVideo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_video" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Video call" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Video call" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnActionHold" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:id="@+id/ivHoldIcon" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_hold" />
-                <TextView android:id="@+id/tvHoldLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Hold" android:textColor="#FFFFFF" android:textSize="13sp" />
+                <TextView android:id="@+id/tvHoldLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="Hold" android:textColor="#FFFFFF" android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Bottom Row: Keypad | Red Hang-up Pill | Speaker -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -172,8 +189,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_call_decline_red"
-                     />
+                    android:src="@drawable/ic_call_decline_red" />
             </FrameLayout>
 
             <ImageView
