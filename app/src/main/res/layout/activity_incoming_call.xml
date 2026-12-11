@@ -2,125 +2,47 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_notebook_paper"
+    android:background="#090A0E"
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <!-- Custom User Caller Wallpaper -->
     <ImageView
         android:id="@+id/ivCallerBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.45"
+        android:alpha="0.58"
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <!-- Corner Pencil Shading Scratches -->
-    <ImageView
-        android:layout_width="76dp"
-        android:layout_height="76dp"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:layout_margin="12dp"
-        android:src="@drawable/ic_pencil_scratch_tl" />
-
-    <ImageView
-        android:layout_width="76dp"
-        android:layout_height="76dp"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentBottom="true"
-        android:layout_margin="12dp"
-        android:src="@drawable/ic_pencil_scratch_br" />
-
+    <!-- Top Caller Header -->
     <LinearLayout
-        android:id="@+id/topHudBar"
+        android:id="@+id/topCallerHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginTop="28dp"
+        android:layout_marginTop="44dp"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="12dp">
-
-        <TextView
-            style="@style/HudSectionTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_studio_pill"
-            android:drawableStart="@drawable/ic_studio_star"
-            android:drawablePadding="6dp"
-            android:gravity="center_vertical"
-            android:paddingStart="14dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="6dp"
-            android:text="THE 13TH STAR LAB STUDIO"
-            android:textColor="#E2E8F0"
-            android:textSize="10sp" />
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/tvCallState"
             style="@style/HudSectionTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="INCOMING SKETCH CALL..."
+            android:text="INCOMING CALL"
             android:textColor="#7DD3FC"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <FrameLayout
-            android:layout_width="240dp"
-            android:layout_height="240dp"
-            android:layout_marginBottom="12dp"
-            android:clipChildren="false"
-            android:clipToPadding="false">
-
-            <View
-                android:id="@+id/viewPulseOuter"
-                android:layout_width="184dp"
-                android:layout_height="184dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_radar_ring" />
-
-            <View
-                android:id="@+id/viewPulseInner"
-                android:layout_width="140dp"
-                android:layout_height="140dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_radar_ring" />
-
-            <TextView
-                android:id="@+id/tvCallerInitial"
-                style="@style/HudTitleText"
-                android:layout_width="98dp"
-                android:layout_height="98dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_avatar_core"
-                android:gravity="center"
-                android:text="R"
-                android:textColor="#F8FAFC"
-                android:textSize="40sp" />
-        </FrameLayout>
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/tvDisplayCallerName"
             style="@style/HudTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Caller Name"
-            android:textColor="#F8FAFC"
+            android:text="Rem"
+            android:textColor="#FFFFFF"
             android:textSize="34sp" />
 
         <TextView
@@ -129,84 +51,137 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="monospace"
-            android:letterSpacing="0.06"
-            android:text="Priority Note"
-            android:textColor="#94A3B8"
-            android:textSize="15sp" />
-
-        <LinearLayout
-            android:id="@+id/layoutEqualizer"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginTop="20dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="invisible">
-
-            <View android:id="@+id/bar1" android:layout_width="6dp" android:layout_height="28dp" android:layout_margin="4dp" android:background="#7DD3FC" />
-            <View android:id="@+id/bar2" android:layout_width="6dp" android:layout_height="36dp" android:layout_margin="4dp" android:background="#F472B6" />
-            <View android:id="@+id/bar3" android:layout_width="6dp" android:layout_height="24dp" android:layout_margin="4dp" android:background="#F8FAFC" />
-            <View android:id="@+id/bar4" android:layout_width="6dp" android:layout_height="34dp" android:layout_margin="4dp" android:background="#F472B6" />
-            <View android:id="@+id/bar5" android:layout_width="6dp" android:layout_height="26dp" android:layout_margin="4dp" android:background="#7DD3FC" />
-        </LinearLayout>
+            android:text="Reminder Call"
+            android:textColor="#CBD5E1"
+            android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- Horizontal Call Receiver Track -->
+    <!-- STAGE 1: Vertical Call Slider (Up = Decline, Down = Answer) -->
     <FrameLayout
-        android:id="@+id/layoutHorizontalReceiver"
-        android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:id="@+id/layoutVerticalReceiver"
+        android:layout_width="110dp"
+        android:layout_height="290dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="40dp"
-        android:background="@drawable/bg_slider_track"
-        android:padding="6dp">
-
-        <TextView
-            style="@style/HudSectionTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="18dp"
-            android:id="@+id/tvDeclineHint"
-            android:text="&lt;&lt; DECLINE"
-            android:textColor="#FB7185"
-            android:textSize="11sp" />
-
-        <TextView
-            style="@style/HudSectionTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="18dp"
-            android:id="@+id/tvAnswerHint"
-            android:text="ANSWER &gt;&gt;"
-            android:textColor="#6EE7B7"
-            android:textSize="11sp" />
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="46dp">
 
         <ImageView
-            android:id="@+id/ivSlideThumb"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="10dp"
+            android:src="@drawable/ic_call_decline_red" />
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:src="@drawable/ic_call_answer_green" />
+
+        <View
+            android:id="@+id/viewVerticalThumb"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:layout_gravity="center"
-            android:background="@drawable/bg_neon_primary"
-            android:padding="15dp"
-            android:src="@drawable/ic_phone_slider" />
+            android:background="@drawable/bg_ring_thumb" />
     </FrameLayout>
 
-    <!-- End Call Button (Shown after sliding to Answer) -->
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnEndCall"
-        style="@style/HudTitleText"
-        android:layout_width="180dp"
-        android:layout_height="56dp"
+    <!-- STAGE 2: Active In-Call 6-Grid + Bottom Bar -->
+    <LinearLayout
+        android:id="@+id/layoutActiveCallControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="44dp"
-        android:backgroundTint="#FB7185"
-        android:text="END CALL"
-        android:textColor="#090A0E"
-        android:textSize="15sp"
-        android:visibility="gone" />
+        android:layout_marginBottom="38dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:visibility="gone">
+
+        <!-- Row 1: Notes | Add call | Mute -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="26dp"
+            android:orientation="horizontal">
+
+            <LinearLayout android:id="@+id/btnActionNotes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_notes" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Notes" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/btnActionAdd" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_add" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Add call" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/btnActionMute" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:id="@+id/ivMuteIcon" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_mute" />
+                <TextView android:id="@+id/tvMuteLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Mute" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Row 2: Record | Video call | Hold -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="36dp"
+            android:orientation="horizontal">
+
+            <LinearLayout android:id="@+id/btnActionRecord" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_record" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Record" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/btnActionVideo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_video" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Video call" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/btnActionHold" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <ImageView android:id="@+id/ivHoldIcon" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_grid_hold" />
+                <TextView android:id="@+id/tvHoldLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Hold" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bottom Row: Keypad | Red Hang-up Pill | Speaker -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btnActionKeypad"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_grid_keypad" />
+
+            <FrameLayout
+                android:id="@+id/btnEndCall"
+                android:layout_width="86dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="34dp"
+                android:layout_marginEnd="34dp"
+                android:background="@drawable/bg_hangup_pill">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_call_decline_red"
+                    android:tint="#FFFFFF" />
+            </FrameLayout>
+
+            <ImageView
+                android:id="@+id/btnActionSpeaker"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_grid_speaker" />
+        </LinearLayout>
+    </LinearLayout>
 </RelativeLayout>

@@ -4,7 +4,6 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_notebook_paper">
 
-    <!-- Corner Pencil Shading Scratches -->
     <ImageView
         android:layout_width="76dp"
         android:layout_height="76dp"
@@ -31,13 +30,21 @@
             android:orientation="vertical"
             android:padding="8dp">
 
-            <!-- Header: Title + Patch Notes Icon + Studio Badge -->
+            <!-- Refreshed Header with Rem Avatar & Action Icons -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_avatar_core"
+                    android:padding="4dp"
+                    android:src="@mipmap/ic_launcher_round" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -49,7 +56,7 @@
                         style="@style/HudSectionTag"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DARK SKETCH // v1.2"
+                        android:text="DARK SKETCH // v1.4"
                         android:textColor="#7DD3FC"
                         android:textSize="10sp" />
 
@@ -59,16 +66,15 @@
                         android:layout_height="wrap_content"
                         android:text="REM"
                         android:textColor="#F8FAFC"
-                        android:textSize="30sp" />
+                        android:textSize="28sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/btnSettings"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     android:background="@drawable/bg_studio_pill"
-                    android:contentDescription="Settings"
                     android:padding="8dp"
                     android:src="@drawable/ic_settings" />
 
@@ -76,92 +82,51 @@
                     android:id="@+id/btnPatchNotes"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_studio_pill"
-                    android:contentDescription="Patch Notes"
                     android:padding="8dp"
                     android:src="@drawable/ic_patch_notes" />
+            </LinearLayout>
+
+            <!-- Live Queue Summary Banner -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_studio_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/ic_studio_star" />
+
+                <TextView
+                    android:id="@+id/tvActiveCountBanner"
+                    style="@style/HudSectionTag"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="ACTIVE REMINDERS: 0"
+                    android:textColor="#E2E8F0"
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tvTopStudioBadge"
                     style="@style/HudSectionTag"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_studio_pill"
-                    android:drawableStart="@drawable/ic_studio_star"
-                    android:drawablePadding="5dp"
-                    android:gravity="center_vertical"
-                    android:paddingStart="10dp"
-                    android:paddingTop="7dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="7dp"
                     android:text="13TH STAR LAB"
-                    android:textColor="#E2E8F0"
+                    android:textColor="#7DD3FC"
                     android:textSize="9sp" />
             </LinearLayout>
 
-                        <!-- #00 Active Reminder Monitor -->
-            <LinearLayout
-                android:id="@+id/cardActiveReminder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_hud_card"
-                android:orientation="vertical"
-                android:padding="15dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/HudSectionTag"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="#00 ACTIVE REMINDER"
-                        android:textColor="#6EE7B7"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/btnCancelActiveReminder"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:paddingStart="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingEnd="4dp"
-                        android:paddingBottom="2dp"
-                        android:text="[CANCEL]"
-                        android:textColor="#FB7185"
-                        android:textSize="11sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvActiveReminderTitle"
-                    style="@style/HudTitleText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="NO ACTIVE REMINDER"
-                    android:textColor="#F8FAFC"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvActiveReminderDetails"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:fontFamily="monospace"
-                    android:text="Schedule a call below to activate"
-                    android:textColor="#94A3B8"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- #01 Caller Note & Wallpaper -->
+            <!-- #01 Caller & Wallpaper -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -201,7 +166,7 @@
                     android:layout_marginBottom="10dp"
                     android:background="@drawable/bg_hud_input"
                     android:fontFamily="casual"
-                    android:hint="Subtitle / Memo (e.g., Study Reminder)"
+                    android:hint="Subtitle / Memo (e.g., Study Session)"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:textColor="#F8FAFC"
@@ -221,36 +186,18 @@
                     android:textColor="#7DD3FC"
                     android:textSize="13sp" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvWallpaperStatus"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/ivSelectedWallpaperPreview"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_hud_input"
-                        android:padding="2dp"
-                        android:scaleType="centerCrop"
-                        android:src="@mipmap/ic_launcher_round" />
-
-                    <TextView
-                        android:id="@+id/tvWallpaperStatus"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="monospace"
-                        android:text="BG: DEFAULT DARK SKETCHBOOK"
-                        android:textColor="#7DD3FC"
-                        android:textSize="10sp" />
-                </LinearLayout>
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="monospace"
+                    android:text="BG: DEFAULT DARK SKETCHBOOK"
+                    android:textColor="#64748B"
+                    android:textSize="10sp" />
             </LinearLayout>
 
-            <!-- #02 Voice Memo / MP3 / M4A -->
+            <!-- #02 Voice or MP3/M4A -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -318,7 +265,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="18dp"
+                android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_hud_card"
                 android:orientation="vertical"
                 android:padding="15dp">
@@ -390,26 +337,51 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Launch Button -->
+            <!-- Add Reminder Button -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnScheduleCall"
                 style="@style/HudTitleText"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
+                android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_neon_primary"
                 android:drawableStart="@drawable/ic_bolt_vector"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
-                android:text="SET REMINDER CALL"
+                android:text="ADD REMINDER CALL"
                 android:textColor="#F8FAFC"
                 android:textSize="15sp" />
+
+            <!-- #04 Multiple Reminders Queue -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_hud_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    style="@style/HudSectionTag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="#04 SCHEDULED REMINDERS (TAP TO CANCEL)"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutReminderList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
 
             <!-- Studio Footer -->
             <LinearLayout
                 android:id="@+id/layoutStudioFooter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="6dp">
@@ -424,19 +396,11 @@
                     android:text="THE 13TH STAR LAB STUDIO"
                     android:textColor="#94A3B8"
                     android:textSize="10sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="monospace"
-                    android:text="REM // v1.2 DARK SKETCH EDITION"
-                    android:textColor="#475569"
-                    android:textSize="9sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
-    <!-- Secret Boot Loading Animation Overlay -->
+
+    <!-- "Rem is Chasing" Loading Overlay -->
     <LinearLayout
         android:id="@+id/layoutBootLoader"
         android:layout_width="match_parent"
@@ -446,67 +410,54 @@
         android:focusable="true"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="28dp">
 
         <FrameLayout
-            android:layout_width="130dp"
-            android:layout_height="130dp"
-            android:layout_marginBottom="18dp">
+            android:id="@+id/layoutChaseTrack"
+            android:layout_width="250dp"
+            android:layout_height="68dp"
+            android:layout_marginBottom="14dp">
 
             <View
-                android:id="@+id/viewLoaderRing"
-                android:layout_width="116dp"
-                android:layout_height="116dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_radar_ring" />
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_gravity="bottom"
+                android:layout_marginBottom="8dp"
+                android:background="#334155" />
 
             <ImageView
-                android:id="@+id/ivLoaderStar"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_gravity="center"
+                android:id="@+id/ivChaseStar"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="6dp"
                 android:src="@drawable/ic_studio_star" />
+
+            <ImageView
+                android:id="@+id/ivChasingRem"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="@drawable/bg_avatar_core"
+                android:padding="4dp"
+                android:src="@mipmap/ic_launcher_round" />
         </FrameLayout>
 
         <TextView
             style="@style/HudTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="REM"
+            android:text="REM IS CHASING..."
             android:textColor="#F8FAFC"
-            android:textSize="28sp" />
+            android:textSize="22sp" />
 
         <TextView
             style="@style/HudSectionTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"
-            android:text="SKETCHING WORKSPACE..."
+            android:text="PREPARING YOUR REMINDERS"
             android:textColor="#7DD3FC"
             android:textSize="10sp" />
-
-        <FrameLayout
-            android:layout_width="180dp"
-            android:layout_height="6dp"
-            android:background="@drawable/bg_hud_input">
-
-            <View
-                android:id="@+id/viewLoaderFill"
-                android:layout_width="180dp"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_loading_bar"
-                android:pivotX="0"
-                android:scaleX="0.0" />
-        </FrameLayout>
-
-        <TextView
-            style="@style/HudSectionTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="THE 13TH STAR LAB STUDIO"
-            android:textColor="#64748B"
-            android:textSize="9sp" />
     </LinearLayout>
 </FrameLayout>
