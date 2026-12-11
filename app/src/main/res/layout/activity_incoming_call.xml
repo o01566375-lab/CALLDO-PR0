@@ -173,7 +173,7 @@
                     android:layout_height="32dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_call_decline_red"
-                    android:tint="#FFFFFF" />
+                     />
             </FrameLayout>
 
             <ImageView
