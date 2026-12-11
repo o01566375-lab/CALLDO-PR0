@@ -61,19 +61,6 @@ class MainActivity : AppCompatActivity() {
         val ivChasingRem = findViewById<View>(R.id.ivChasingRem)
         val ivChaseStar = findViewById<View>(R.id.ivChaseStar)
 
-        val tvAsciiProgress = findViewById<TextView>(R.id.tvAsciiProgress)
-        val asciiFrames = arrayOf(
-            "[▓░░░░░░░░░] REM_IS_CHASING ★",
-            "[▓▓▓░░░░░░░] REM_IS_CHASING ★",
-            "[▓▓▓▓▓▓░░░░] REM_IS_CHASING ★",
-            "[▓▓▓▓▓▓▓▓░░] REM_IS_CHASING ★",
-            "[▓▓▓▓▓▓▓▓▓▓] STAR_CAPTURED ★"
-        )
-        val barAnimator = ValueAnimator.ofInt(0, asciiFrames.size - 1).apply {
-            duration = 1000L
-            addUpdateListener { tvAsciiProgress.text = asciiFrames[it.animatedValue as Int] }
-            start()
-        }
         val hopAnim = ObjectAnimator.ofFloat(ivChasingRem, View.TRANSLATION_Y, 0f, -14f).apply {
             duration = 170L
             repeatCount = ValueAnimator.INFINITE
@@ -92,7 +79,6 @@ class MainActivity : AppCompatActivity() {
             .setInterpolator(AccelerateDecelerateInterpolator())
             .withEndAction {
                 hopAnim.cancel()
-                barAnimator.cancel()
                 starBob.cancel()
                 layoutBootLoader.animate()
                     .alpha(0f)
@@ -124,7 +110,7 @@ class MainActivity : AppCompatActivity() {
                 ivHomeBgThumb.setImageURI(Uri.fromFile(bgFile))
                 ivHomeBgThumb.visibility = View.VISIBLE
             } else {
-                tvWallpaperStatus.text = "BG :: DEFAULT_OBSIDIAN"
+                tvWallpaperStatus.text = "BG: DEFAULT DARK CANVAS"
                 ivHomeBgThumb.visibility = View.GONE
             }
 
@@ -132,7 +118,7 @@ class MainActivity : AppCompatActivity() {
                 val audioName = prefs.getString("last_audio_name", File(audioFilePath).name) ?: "Selected Audio"
                 tvRecordStatus.text = "AUDIO: $audioName"
             } else {
-                tvRecordStatus.text = "AUDIO :: NONE_LOADED"
+                tvRecordStatus.text = "AUDIO: NONE SELECTED"
             }
         }
 
@@ -514,7 +500,7 @@ class MainActivity : AppCompatActivity() {
         val listLayout = findViewById<LinearLayout>(R.id.layoutReminderList)
         val banner = findViewById<TextView>(R.id.tvActiveCountBanner)
         listLayout.removeAllViews()
-        banner.text = "[●] QUEUE: ${arr.length()} ACTIVE"
+        banner.text = "ACTIVE REMINDERS: ${arr.length()}"
 
         if (arr.length() == 0) {
             listLayout.addView(TextView(this).apply {
