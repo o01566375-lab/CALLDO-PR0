@@ -119,6 +119,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val pickRingtoneLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                val dest = File(filesDir, "custom_ringtone.m4a")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                getSharedPreferences("rem_prefs", MODE_PRIVATE).edit()
+                    .putString("custom_ringtone_path", dest.absolutePath)
+                    .apply()
+                Toast.makeText(this, "Custom ringtone saved!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         findViewById<View>(R.id.btnPickAudio).setOnClickListener { pickAudioLauncher.launch("audio/*") }
         findViewById<View>(R.id.btnPickWallpaper).setOnClickListener { pickWallpaperLauncher.launch("image/*") }
 
@@ -137,6 +150,29 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             container.addView(vibSwitch)
+            val prefsRing = prefs.getString("custom_ringtone_path", "") ?: ""
+            val ringStatus = TextView(this).apply {
+                text = if (prefsRing.isNotEmpty() && File(prefsRing).exists()) "Ringtone: Custom Audio Active" else "Ringtone: System Default"
+                setTextColor(0xFF7DD3FC.toInt())
+                textSize = 13f
+                setPadding(0, 24, 0, 12)
+            }
+            val btnSetRing = Button(this).apply {
+                text = "Select Custom Ringtone (MP3/M4A)"
+                setOnClickListener { pickRingtoneLauncher.launch("audio/*") }
+            }
+            val btnResetRing = Button(this).apply {
+                text = "Reset Ringtone to Default"
+                setOnClickListener {
+                    File(filesDir, "custom_ringtone.m4a").delete()
+                    prefs.edit().remove("custom_ringtone_path").apply()
+                    ringStatus.text = "Ringtone: System Default"
+                    Toast.makeText(this@MainActivity, "Reset to default ringtone", Toast.LENGTH_SHORT).show()
+                }
+            }
+            container.addView(ringStatus)
+            container.addView(btnSetRing)
+            container.addView(btnResetRing)
             AlertDialog.Builder(this)
                 .setTitle("Rem Settings")
                 .setView(container)
@@ -153,9 +189,22 @@ class MainActivity : AppCompatActivity() {
                 • Refreshed home header with live active reminder count
                 • Hotfix: Upgraded to AlarmClock scheduling for awake-screen calls
 
+                REM v1.3 — AUDIO & RADAR POLISH
+                • Added custom incoming call ringtone selector in Settings
+                • Added active status indicators for audio, wallpaper & alarms
+                • Added concentric pulsing sonar rings & shimmer cue
+
                 REM v1.2 — DARK SKETCHBOOK EDITION
                 • Charcoal-black sketchbook UI with corner pencil shading
                 • MP3/M4A audio import & custom caller wallpaper
+                • Horizontal slide receiver & in-app Patch Notes reader
+
+                REM v1.1 — REBRAND & LOCK SCREEN FIX
+                • Renamed app to Rem with custom character icon
+                • Fixed lock screen wake-up & replaced emojis with line vectors
+
+                REM v1.0 — INITIAL LAUNCH
+                • Custom caller ID, live voice recording & daily repeat alarms
             """.trimIndent()
             AlertDialog.Builder(this)
                 .setTitle("Rem Patch Notes")

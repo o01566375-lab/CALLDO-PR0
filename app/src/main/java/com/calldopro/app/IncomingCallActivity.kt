@@ -81,10 +81,15 @@ class IncomingCallActivity : AppCompatActivity() {
             }
         }
 
+        val customRingPath = prefs.getString("custom_ringtone_path", "") ?: ""
         val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         ringtonePlayer = MediaPlayer().apply {
-            setDataSource(applicationContext, ringtoneUri)
+            if (customRingPath.isNotEmpty() && File(customRingPath).exists()) {
+                setDataSource(customRingPath)
+            } else {
+                setDataSource(applicationContext, ringtoneUri)
+            }
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
