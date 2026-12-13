@@ -28,11 +28,13 @@ object AppUpdater {
                 val conn = (URL(REPO_API).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "Rem-Android-Updater/1.5")
                     connectTimeout = 8000
                     readTimeout = 8000
                 }
-                if (conn.responseCode != 200) {
-                    if (manualCheck) showToast(context, "No published releases found yet")
+                val code = conn.responseCode
+                if (code != 200) {
+                    if (manualCheck) showToast(context, "Release check failed (HTTP $code)")
                     return@Thread
                 }
 
