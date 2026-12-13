@@ -477,13 +477,14 @@ class MainActivity : AppCompatActivity() {
 
             val name = etCallerName.text.toString().trim().ifEmpty { "Rem" }
             val sub = etCallerNumber.text.toString().trim().ifEmpty { "Reminder Call" }
-            val reqId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+            val reqId = (System.currentTimeMillis() and 0x7FFFFFFF).toInt()
 
-            scheduleExactAlarm(reqId, selectedCalendar.timeInMillis, name, sub, audioFilePath)
-            saveReminder(reqId, name, sub, selectedCalendar.timeInMillis)
-            renderReminders()
-            isDatePickedManually = false
-            Toast.makeText(this, "Reminder scheduled for $name!", Toast.LENGTH_SHORT).show()
+            if (scheduleExactAlarm(reqId, selectedCalendar.timeInMillis, name, sub, audioFilePath)) {
+                saveReminder(reqId, name, sub, selectedCalendar.timeInMillis)
+                renderReminders()
+                isDatePickedManually = false
+                Toast.makeText(this, "Reminder scheduled for $name!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         renderReminders()
@@ -527,8 +528,20 @@ class MainActivity : AppCompatActivity() {
         previewPlayer = null
     }
 
-    private fun scheduleExactAlarm(reqId: Int, triggerAt: Long, name: String, sub: String, audio: String) {
+    private fun scheduleExactAlarm(reqId: Int, triggerAt: Long, name: String, sub: String, audio: String): Boolean {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            AlertDialog.Builder(this)
+                .setTitle("Allow Exact Alarms")
+                .setMessage("Enable \"Alarms & reminders\" for Rem so scheduled calls fire on time.")
+                .setPositiveButton("Open Settings") { _, _ ->
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+            return false
+        }
+
         val intent = Intent(this, CallAlarmReceiver::class.java).apply {
             putExtra("CALLER_NAME", name)
             putExtra("CALLER_NUMBER", sub)
@@ -546,7 +559,16 @@ class MainActivity : AppCompatActivity() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showIntent), pendingIntent)
+        return try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showIntent), pendingIntent)
+            true
+        } catch (_: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+            true
+        } catch (e: Exception) {
+            Toast.makeText(this, "Alarm error: ${e.message}", Toast.LENGTH_LONG).show()
+            false
+        }
     }
 
     private fun saveReminder(reqId: Int, name: String, sub: String, timeMs: Long) {
