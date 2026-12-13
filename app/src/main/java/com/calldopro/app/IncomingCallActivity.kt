@@ -52,6 +52,10 @@ class IncomingCallActivity : AppCompatActivity() {
         if (bgFile.exists()) {
             ivCallerBackground.setImageURI(Uri.fromFile(bgFile))
             ivCallerBackground.visibility = View.VISIBLE
+        } else {
+            ivCallerBackground.setImageDrawable(DistressedTextureHelper.getGrungeBackground(resources))
+            ivCallerBackground.alpha = 0.92f
+            ivCallerBackground.visibility = View.VISIBLE
         }
 
         val tvCallState = findViewById<TextView>(R.id.tvCallState)

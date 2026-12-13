@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        findViewById<View>(R.id.rootMainLayout).background = DistressedTextureHelper.getGrungeBackground(resources)
 
         val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
         audioFilePath = prefs.getString("last_audio_path", "") ?: ""
