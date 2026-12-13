@@ -20,6 +20,8 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -47,12 +49,16 @@ class MainActivity : AppCompatActivity() {
     private var isRecording = false
     private var audioFilePath: String = ""
     private val selectedCalendar: Calendar = Calendar.getInstance()
+    private var isDatePickedManually = false
     private var isDateTimeSelected = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.rootMainLayout).background = DistressedTextureHelper.getGrungeBackground(resources)
+
+        // Apply distressed dark film texture
+        findViewById<View>(R.id.rootMainLayout).background =
+            DistressedTextureHelper.getGrungeBackground(resources)
 
         val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
         audioFilePath = prefs.getString("last_audio_path", "") ?: ""
@@ -76,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         }
         ivChasingRem.animate()
             .translationX(185f)
-            .setDuration(1050L)
+            .setDuration(1000L)
             .setInterpolator(AccelerateDecelerateInterpolator())
             .withEndAction {
                 hopAnim.cancel()
@@ -84,10 +90,24 @@ class MainActivity : AppCompatActivity() {
                 layoutBootLoader.animate()
                     .alpha(0f)
                     .setDuration(220L)
-                    .withEndAction { layoutBootLoader.visibility = View.GONE }
+                    .withEndAction {
+                        layoutBootLoader.visibility = View.GONE
+                        animateHomeCards()
+                    }
                     .start()
             }
             .start()
+
+        // Animate status star & attach traveling slate edge-glow to primary button
+        ObjectAnimator.ofFloat(findViewById<View>(R.id.ivStatusStar), View.ROTATION, 0f, 360f).apply {
+            duration = 9000L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            start()
+        }
+
+        val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
+        EdgeGlowHelper.attachSlateEdgeGlow(btnScheduleCall, 14f)
 
         requestNeededPermissions()
 
@@ -98,7 +118,6 @@ class MainActivity : AppCompatActivity() {
         val btnPickDate = findViewById<Button>(R.id.btnPickDate)
         val btnPickTime = findViewById<Button>(R.id.btnPickTime)
         val tvSelectedDateTime = findViewById<TextView>(R.id.tvSelectedDateTime)
-        val btnScheduleCall = findViewById<Button>(R.id.btnScheduleCall)
         val tvWallpaperStatus = findViewById<TextView>(R.id.tvWallpaperStatus)
         val ivHomeBgThumb = findViewById<ImageView>(R.id.ivHomeBgThumb)
 
@@ -111,7 +130,7 @@ class MainActivity : AppCompatActivity() {
                 ivHomeBgThumb.setImageURI(Uri.fromFile(bgFile))
                 ivHomeBgThumb.visibility = View.VISIBLE
             } else {
-                tvWallpaperStatus.text = "BG: DEFAULT DARK CANVAS"
+                tvWallpaperStatus.text = "BG: DISTRESSED SLATE CANVAS"
                 ivHomeBgThumb.visibility = View.GONE
             }
 
@@ -183,7 +202,6 @@ class MainActivity : AppCompatActivity() {
             }
             scroll.addView(container)
 
-            // 1. Vibration Switch
             val vibSwitch = SwitchMaterial(this).apply {
                 text = "Vibrate on Incoming Call"
                 textSize = 15f
@@ -194,15 +212,14 @@ class MainActivity : AppCompatActivity() {
             }
             container.addView(vibSwitch)
 
-            // 2. Selected Wallpaper Preview
             val bgFile = File(filesDir, "caller_bg.jpg")
             val bgTitle = TextView(this).apply {
                 text = if (bgFile.exists()) {
                     "Wallpaper Preview (${prefs.getString("last_bg_name", "Custom Image")})"
                 } else {
-                    "Wallpaper Preview: Default Dark Canvas"
+                    "Wallpaper Preview: Distressed Slate Canvas"
                 }
-                setTextColor(0xFF38BDF8.toInt())
+                setTextColor(0xFFCBD5E1.toInt())
                 textSize = 13f
                 setPadding(0, 24, 0, 10)
             }
@@ -223,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                         bgFile.delete()
                         prefs.edit().remove("last_bg_name").apply()
                         bgPreviewImg.visibility = View.GONE
-                        bgTitle.text = "Wallpaper Preview: Default Dark Canvas"
+                        bgTitle.text = "Wallpaper Preview: Distressed Slate Canvas"
                         refreshMediaLabels()
                     }
                 }
@@ -231,7 +248,6 @@ class MainActivity : AppCompatActivity() {
                 container.addView(btnClearBg)
             }
 
-            // 3. Selected Voice / MP3 / M4A Audio Preview
             val hasAudio = audioFilePath.isNotEmpty() && File(audioFilePath).exists()
             val audioTitle = TextView(this).apply {
                 text = if (hasAudio) {
@@ -239,7 +255,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     "Selected Audio: None"
                 }
-                setTextColor(0xFFF472B6.toInt())
+                setTextColor(0xFF94A3B8.toInt())
                 textSize = 13f
                 setPadding(0, 24, 0, 10)
             }
@@ -267,7 +283,6 @@ class MainActivity : AppCompatActivity() {
                 container.addView(btnPlayAudioPreview)
             }
 
-            // 4. Custom Ringtone Settings & Preview
             val ringPath = prefs.getString("custom_ringtone_path", "") ?: ""
             val hasCustomRing = ringPath.isNotEmpty() && File(ringPath).exists()
             val ringStatus = TextView(this).apply {
@@ -276,7 +291,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     "Ringtone: System Default"
                 }
-                setTextColor(0xFF38BDF8.toInt())
+                setTextColor(0xFFCBD5E1.toInt())
                 textSize = 13f
                 setPadding(0, 24, 0, 10)
             }
@@ -327,19 +342,23 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnPatchNotes).setOnClickListener {
             val notes = """
+                REM v1.5 — SLATE EDGE-GLOW & DEPTH EDITION
+                • Unified Slate monochrome theme over distressed film canvas
+                • Added animated Slate edge-glow & 3D tactile press depth on all buttons
+                • Added smooth card entrance & status animations
+                • Fixed past-time scheduling glitch with smart next-day rollover
+
                 REM v1.4.2 — CLEAN UI & MEDIA PREVIEW
-                • Cleaned dark interface by removing sketch/hatch borders
+                • Removed sketch/hatch borders and added Settings Media Preview
                 • Added live wallpaper thumbnail & audio filename indicators
-                • Added Settings Media Preview for wallpaper, audio & ringtone
 
                 REM v1.4 — MULTI-REMINDER & SLIDER UPDATE
                 • Multiple reminder queue with one-tap cancel
                 • Vertical call slide receiver & 6-button dialer screen
-                • "Rem is Chasing" boot loading animation & AlarmClock awake-screen fix
+                • "Rem is Chasing" boot animation & AlarmClock awake-screen fix
 
                 REM v1.3 — AUDIO & RADAR POLISH
                 • Custom incoming call ringtone selector in Settings
-                • Concentric pulsing sonar rings & status indicators
 
                 REM v1.2 — DARK SKETCHBOOK EDITION
                 • MP3/M4A audio import, custom caller wallpaper & Patch Notes reader
@@ -398,6 +417,7 @@ class MainActivity : AppCompatActivity() {
                     selectedCalendar.set(Calendar.YEAR, y)
                     selectedCalendar.set(Calendar.MONTH, m)
                     selectedCalendar.set(Calendar.DAY_OF_MONTH, d)
+                    isDatePickedManually = true
                     isDateTimeSelected = true
                     updateDateTimeLabel(tvSelectedDateTime)
                 },
@@ -408,30 +428,47 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPickTime.setOnClickListener {
+            val now = Calendar.getInstance()
             TimePickerDialog(
                 this,
                 { _, h, min ->
+                    if (!isDatePickedManually) {
+                        selectedCalendar.set(Calendar.YEAR, now.get(Calendar.YEAR))
+                        selectedCalendar.set(Calendar.MONTH, now.get(Calendar.MONTH))
+                        selectedCalendar.set(Calendar.DAY_OF_MONTH, now.get(Calendar.DAY_OF_MONTH))
+                    }
                     selectedCalendar.set(Calendar.HOUR_OF_DAY, h)
                     selectedCalendar.set(Calendar.MINUTE, min)
                     selectedCalendar.set(Calendar.SECOND, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+
+                    // Smart rollover: if user didn't pick a past date manually and the clock time already passed today, roll to tomorrow
+                    if (!isDatePickedManually && selectedCalendar.timeInMillis <= System.currentTimeMillis()) {
+                        selectedCalendar.add(Calendar.DAY_OF_MONTH, 1)
+                        Toast.makeText(this, "Time passed today — set for tomorrow", Toast.LENGTH_SHORT).show()
+                    }
                     isDateTimeSelected = true
                     updateDateTimeLabel(tvSelectedDateTime)
                 },
-                selectedCalendar.get(Calendar.HOUR_OF_DAY),
-                selectedCalendar.get(Calendar.MINUTE),
+                now.get(Calendar.HOUR_OF_DAY),
+                now.get(Calendar.MINUTE),
                 false
             ).show()
         }
 
         btnScheduleCall.setOnClickListener {
             if (!isDateTimeSelected) {
-                Toast.makeText(this, "Pick a date and time first!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Pick a date or time first!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            // Allow past-dated or earlier-today reminders by rolling forward 24h if needed instead of blocking the user
             if (selectedCalendar.timeInMillis <= System.currentTimeMillis()) {
-                Toast.makeText(this, "Choose a future time!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+                while (selectedCalendar.timeInMillis <= System.currentTimeMillis()) {
+                    selectedCalendar.add(Calendar.DAY_OF_MONTH, 1)
+                }
+                updateDateTimeLabel(tvSelectedDateTime)
             }
+
             val name = etCallerName.text.toString().trim().ifEmpty { "Rem" }
             val sub = etCallerNumber.text.toString().trim().ifEmpty { "Reminder Call" }
             val reqId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
@@ -439,10 +476,32 @@ class MainActivity : AppCompatActivity() {
             scheduleExactAlarm(reqId, selectedCalendar.timeInMillis, name, sub, audioFilePath)
             saveReminder(reqId, name, sub, selectedCalendar.timeInMillis)
             renderReminders()
-            Toast.makeText(this, "Reminder added for $name!", Toast.LENGTH_SHORT).show()
+            isDatePickedManually = false
+            Toast.makeText(this, "Reminder scheduled for $name!", Toast.LENGTH_SHORT).show()
         }
 
         renderReminders()
+    }
+
+    private fun animateHomeCards() {
+        val cards = listOf(
+            findViewById<View>(R.id.cardSection1),
+            findViewById<View>(R.id.cardSection2),
+            findViewById<View>(R.id.cardSection3),
+            findViewById<View>(R.id.btnScheduleCall),
+            findViewById<View>(R.id.cardSection4)
+        )
+        cards.forEachIndexed { index, view ->
+            view.alpha = 0f
+            view.translationY = 26f
+            view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(index * 55L)
+                .setDuration(260L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
     }
 
     private fun resolveFileName(uri: Uri): String {

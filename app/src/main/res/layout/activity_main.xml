@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/rootMainLayout"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootMainLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_notebook_paper">
+    android:background="#06070A">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="4dp">
 
-            <!-- Clean Header with Neon-Blue Circular Rem Avatar -->
+            <!-- Slate Header with Edge-Glow Circular Rem Avatar -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -27,8 +30,8 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:layout_marginEnd="12dp"
                     android:background="@drawable/bg_neon_blue_circle"
                     android:padding="5dp">
@@ -36,8 +39,8 @@
                     <androidx.cardview.widget.CardView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        app:cardBackgroundColor="#090D16"
-                        app:cardCornerRadius="20dp"
+                        app:cardBackgroundColor="#0B0F17"
+                        app:cardCornerRadius="21dp"
                         app:cardElevation="0dp">
 
                         <ImageView
@@ -58,8 +61,8 @@
                         style="@style/HudSectionTag"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="VERSION // 1.4.2"
-                        android:textColor="#38BDF8"
+                        android:text="SLATE EDITION // v1.5"
+                        android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
                     <TextView
@@ -73,25 +76,27 @@
 
                 <ImageButton
                     android:id="@+id/btnSettings"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_studio_pill"
+                    android:background="@drawable/bg_slate_glow_button"
                     android:contentDescription="Settings &amp; Preview"
-                    android:padding="9dp"
+                    android:padding="10dp"
+                    android:stateListAnimator="@animator/btn_slate_depth"
                     android:src="@drawable/ic_settings" />
 
                 <ImageButton
                     android:id="@+id/btnPatchNotes"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_studio_pill"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_slate_glow_button"
                     android:contentDescription="Patch Notes"
-                    android:padding="9dp"
+                    android:padding="10dp"
+                    android:stateListAnimator="@animator/btn_slate_depth"
                     android:src="@drawable/ic_patch_notes" />
             </LinearLayout>
 
-            <!-- Active Reminder Counter Strip -->
+            <!-- Slate Status Pill -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,6 +110,7 @@
                 android:paddingBottom="8dp">
 
                 <ImageView
+                    android:id="@+id/ivStatusStar"
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:layout_marginEnd="8dp"
@@ -126,16 +132,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="13TH STAR LAB"
-                    android:textColor="#38BDF8"
+                    android:textColor="#CBD5E1"
                     android:textSize="9sp" />
             </LinearLayout>
 
-            <!-- #01 Caller & Wallpaper -->
+            <!-- 01 • Caller & Wallpaper -->
             <LinearLayout
+                android:id="@+id/cardSection1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_hud_card"
+                android:clipChildren="false"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -145,7 +153,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
                     android:text="01 • CALLER &amp; WALLPAPER"
-                    android:textColor="#94A3B8"
+                    android:textColor="#CBD5E1"
                     android:textSize="11sp" />
 
                 <EditText
@@ -165,7 +173,7 @@
                     android:id="@+id/etCallerNumber"
                     android:layout_width="match_parent"
                     android:layout_height="46dp"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="12dp"
                     android:background="@drawable/bg_hud_input"
                     android:hint="Subtitle / Note (e.g., Study Session)"
                     android:paddingStart="14dp"
@@ -178,14 +186,15 @@
                     android:id="@+id/btnPickWallpaper"
                     style="@style/HudTitleText"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_neon_cyan_outline"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_slate_glow_button"
                     android:drawableStart="@drawable/ic_image_pick"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
+                    android:stateListAnimator="@animator/btn_slate_depth"
                     android:text="CHOOSE CALL BACKGROUND"
-                    android:textColor="#38BDF8"
-                    android:textSize="13sp" />
+                    android:textColor="#E2E8F0"
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -208,18 +217,20 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:text="BG: DEFAULT DARK CANVAS"
+                        android:text="BG: DISTRESSED SLATE CANVAS"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- #02 Voice or MP3/M4A -->
+            <!-- 02 • Voice or MP3/M4A -->
             <LinearLayout
+                android:id="@+id/cardSection2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_hud_card"
+                android:clipChildren="false"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -229,13 +240,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
                     android:text="02 • VOICE OR MP3/M4A AUDIO"
-                    android:textColor="#94A3B8"
+                    android:textColor="#CBD5E1"
                     android:textSize="11sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
+                    android:clipChildren="false"
                     android:orientation="horizontal">
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -245,13 +257,14 @@
                         android:layout_height="46dp"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_neon_cyan_outline"
+                        android:background="@drawable/bg_slate_glow_button"
                         android:drawableStart="@drawable/ic_mic_vector"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
+                        android:stateListAnimator="@animator/btn_slate_depth"
                         android:text="RECORD"
-                        android:textColor="#38BDF8"
-                        android:textSize="13sp" />
+                        android:textColor="#E2E8F0"
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnPickAudio"
@@ -259,13 +272,14 @@
                         android:layout_width="0dp"
                         android:layout_height="46dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_neon_cyan_outline"
+                        android:background="@drawable/bg_slate_glow_button"
                         android:drawableStart="@drawable/ic_audio_file"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
+                        android:stateListAnimator="@animator/btn_slate_depth"
                         android:text="MP3 / M4A"
-                        android:textColor="#F472B6"
-                        android:textSize="13sp" />
+                        android:textColor="#CBD5E1"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -278,12 +292,14 @@
                     android:textSize="10sp" />
             </LinearLayout>
 
-            <!-- #03 Alarm Schedule -->
+            <!-- 03 • Alarm Schedule -->
             <LinearLayout
+                android:id="@+id/cardSection3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_hud_card"
+                android:clipChildren="false"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -293,43 +309,46 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
                     android:text="03 • ALARM SCHEDULE"
-                    android:textColor="#94A3B8"
+                    android:textColor="#CBD5E1"
                     android:textSize="11sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
+                    android:clipChildren="false"
                     android:orientation="horizontal">
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnPickDate"
                         style="@style/HudTitleText"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_hud_input"
+                        android:background="@drawable/bg_slate_glow_button"
                         android:drawableStart="@drawable/ic_calendar_vector"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
+                        android:stateListAnimator="@animator/btn_slate_depth"
                         android:text="DATE"
                         android:textColor="#F8FAFC"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnPickTime"
                         style="@style/HudTitleText"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_hud_input"
+                        android:background="@drawable/bg_slate_glow_button"
                         android:drawableStart="@drawable/ic_clock_vector"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
+                        android:stateListAnimator="@animator/btn_slate_depth"
                         android:text="TIME"
                         android:textColor="#F8FAFC"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -339,7 +358,7 @@
                     android:layout_marginBottom="8dp"
                     android:fontFamily="monospace"
                     android:text="Scheduled: Not selected"
-                    android:textColor="#38BDF8"
+                    android:textColor="#E2E8F0"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -348,24 +367,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Repeat Every Day"
-                    android:textColor="#E2E8F0"
+                    android:textColor="#CBD5E1"
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Primary CTA -->
+            <!-- Primary Slate Edge-Glow Button -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnScheduleCall"
                 style="@style/HudTitleText"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
                 android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_neon_primary"
-                android:text="ADD REMINDER CALL"
-                android:textColor="#050608"
+                android:background="@drawable/bg_slate_glow_primary"
+                android:stateListAnimator="@animator/btn_slate_depth"
+                android:text="ADD REMINDER CALL  →"
+                android:textColor="#090D16"
                 android:textSize="15sp" />
 
-            <!-- #04 Multiple Reminders Queue -->
+            <!-- 04 • Multiple Reminders Queue -->
             <LinearLayout
+                android:id="@+id/cardSection4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_hud_card"
@@ -378,7 +399,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:text="04 • SCHEDULED REMINDERS (TAP TO CANCEL)"
-                    android:textColor="#94A3B8"
+                    android:textColor="#CBD5E1"
                     android:textSize="10sp" />
 
                 <LinearLayout
@@ -388,7 +409,7 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- Clean Studio Footer -->
+            <!-- Studio Footer -->
             <LinearLayout
                 android:id="@+id/layoutStudioFooter"
                 android:layout_width="match_parent"
@@ -417,7 +438,7 @@
         android:id="@+id/layoutBootLoader"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#050608"
+        android:background="#06070A"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
@@ -435,7 +456,7 @@
                 android:layout_height="2dp"
                 android:layout_gravity="bottom"
                 android:layout_marginBottom="8dp"
-                android:background="#1E293B" />
+                android:background="#334155" />
 
             <ImageView
                 android:id="@+id/ivChaseStar"
@@ -456,7 +477,7 @@
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    app:cardBackgroundColor="#090D16"
+                    app:cardBackgroundColor="#0B0F17"
                     app:cardCornerRadius="21dp"
                     app:cardElevation="0dp">
 
@@ -482,8 +503,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="PREPARING YOUR REMINDERS"
-            android:textColor="#38BDF8"
+            android:text="SLATE EDITION // LOADING"
+            android:textColor="#94A3B8"
             android:textSize="10sp" />
     </LinearLayout>
 </FrameLayout>
