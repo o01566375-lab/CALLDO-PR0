@@ -331,6 +331,11 @@ class MainActivity : AppCompatActivity() {
             container.addView(btnPreviewRing)
             container.addView(btnSetRing)
             container.addView(btnResetRing)
+            val btnCheckUpdate = Button(this).apply {
+                text = "Check for App Updates"
+                setOnClickListener { AppUpdater.checkForUpdates(this@MainActivity, manualCheck = true) }
+            }
+            container.addView(btnCheckUpdate)
 
             AlertDialog.Builder(this)
                 .setTitle("Settings & Media Preview")
@@ -347,6 +352,7 @@ class MainActivity : AppCompatActivity() {
                 • Added animated Slate edge-glow & 3D tactile press depth on all buttons
                 • Added smooth card entrance & status animations
                 • Fixed past-time scheduling glitch with smart next-day rollover
+                • Added GitHub Releases in-app auto-updater & manual update check
 
                 REM v1.4.2 — CLEAN UI & MEDIA PREVIEW
                 • Removed sketch/hatch borders and added Settings Media Preview
@@ -481,6 +487,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         renderReminders()
+        AppUpdater.checkForUpdates(this)
     }
 
     private fun animateHomeCards() {
