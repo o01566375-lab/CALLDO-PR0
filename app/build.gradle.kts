@@ -4,10 +4,14 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     namespace = "com.calldopro.app"
     compileSdk = 34
 
     defaultConfig {
+        buildConfigField("String", "UPDATER_PAT", "\"${System.getenv("UPDATER_PAT") ?: ""}\"")
         applicationId = "com.calldopro.app"
         minSdk = 26
         targetSdk = 34

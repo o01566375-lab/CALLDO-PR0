@@ -25,10 +25,14 @@ object AppUpdater {
     fun checkForUpdates(context: Context, manualCheck: Boolean = false) {
         Thread {
             try {
+                val token = BuildConfig.UPDATER_PAT
                 val conn = (URL(REPO_API).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "Rem-Android-Updater/1.5")
+                    setRequestProperty("User-Agent", "Rem-Android-Updater/1.5.1")
+                    if (token.isNotBlank()) {
+                        setRequestProperty("Authorization", "Bearer $token")
+                    }
                     connectTimeout = 8000
                     readTimeout = 8000
                 }
@@ -43,28 +47,33 @@ object AppUpdater {
                 val releaseNotes = json.optString("body", "New improvements and bug fixes.")
                 val assets = json.optJSONArray("assets")
 
-                var apkUrl = ""
+                var apkAssetApiUrl = ""
+                var apkBrowserUrl = ""
                 if (assets != null) {
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
                         val name = asset.optString("name", "")
                         if (name.endsWith(".apk", ignoreCase = true)) {
-                            apkUrl = asset.optString("browser_download_url", "")
+                            apkAssetApiUrl = asset.optString("url", "")
+                            apkBrowserUrl = asset.optString("browser_download_url", "")
                             break
                         }
                     }
                 }
 
-                val currentVersion = context.packageManager
-                    .getPackageInfo(context.packageName, 0).versionName ?: "1.5"
+                val usePrivateAuth = token.isNotBlank()
+                val downloadUrl = if (usePrivateAuth && apkAssetApiUrl.isNotEmpty()) apkAssetApiUrl else apkBrowserUrl
 
-                if (apkUrl.isNotEmpty() && isNewerVersion(tagName, currentVersion)) {
+                val currentVersion = context.packageManager
+                    .getPackageInfo(context.packageName, 0).versionName ?: "1.5.1"
+
+                if (downloadUrl.isNotEmpty() && isNewerVersion(tagName, currentVersion)) {
                     (context as? Activity)?.runOnUiThread {
                         AlertDialog.Builder(context)
                             .setTitle("Update Available ($tagName)")
                             .setMessage("Installed: v$currentVersion\nLatest: $tagName\n\n$releaseNotes")
                             .setPositiveButton("Update Now") { _, _ ->
-                                startUpdateFlow(context, apkUrl, tagName)
+                                startUpdateFlow(context, downloadUrl, tagName, usePrivateAuth)
                             }
                             .setNegativeButton("Later", null)
                             .show()
@@ -78,23 +87,21 @@ object AppUpdater {
         }.start()
     }
 
-    private fun startUpdateFlow(context: Context, apkUrl: String, tagName: String) {
+    private fun startUpdateFlow(context: Context, apkUrl: String, tagName: String, usePrivateAuth: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(context)
                 .setTitle("Allow App Installs")
                 .setMessage("Enable \"Allow from this source\" for Rem so updates can install automatically.")
                 .setPositiveButton("Open Settings") { _, _ ->
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:${context.packageName}")
+                    context.startActivity(
+                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
                     )
-                    context.startActivity(intent)
                 }
                 .setNegativeButton("Cancel", null)
                 .show()
             return
         }
-        downloadAndInstall(context, apkUrl, tagName)
+        downloadAndInstall(context, apkUrl, tagName, usePrivateAuth)
     }
 
     private fun isNewerVersion(remoteTag: String, localVersion: String): Boolean {
@@ -112,7 +119,7 @@ object AppUpdater {
         return false
     }
 
-    private fun downloadAndInstall(context: Context, apkUrl: String, tagName: String) {
+    private fun downloadAndInstall(context: Context, apkUrl: String, tagName: String, usePrivateAuth: Boolean) {
         Toast.makeText(context, "Downloading Rem $tagName...", Toast.LENGTH_LONG).show()
         val fileName = "Rem_$tagName.apk"
         val destFile = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName)
@@ -123,6 +130,11 @@ object AppUpdater {
             .setDescription("Downloading latest release...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
+
+        if (usePrivateAuth) {
+            request.addRequestHeader("Authorization", "Bearer ${BuildConfig.UPDATER_PAT}")
+            request.addRequestHeader("Accept", "application/octet-stream")
+        }
 
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val downloadId = dm.enqueue(request)
