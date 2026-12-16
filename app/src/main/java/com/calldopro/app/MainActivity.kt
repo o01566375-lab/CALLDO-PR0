@@ -336,6 +336,17 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener { AppUpdater.checkForUpdates(this@MainActivity, manualCheck = true) }
             }
             container.addView(btnCheckUpdate)
+            val btnToggleSnow = Button(this).apply {
+                val enabled = winterPrefs.getBoolean("winter_snow_enabled", true)
+                text = if (enabled) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF"
+                setOnClickListener {
+                    val next = !winterPrefs.getBoolean("winter_snow_enabled", true)
+                    winterPrefs.edit().putBoolean("winter_snow_enabled", next).apply()
+                    snowView?.snowEnabled = next
+                    text = if (next) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF"
+                }
+            }
+            container.addView(btnToggleSnow)
 
             AlertDialog.Builder(this)
                 .setTitle("Settings & Media Preview")
@@ -353,6 +364,7 @@ class MainActivity : AppCompatActivity() {
                 • Added smooth card entrance & status animations
                 • Fixed past-time scheduling glitch with smart next-day rollover
                 • Added GitHub Releases in-app auto-updater & manual update check
+                • Winter Update v1.6: Added falling snow particle overlay & frost accents
 
                 REM v1.4.2 — CLEAN UI & MEDIA PREVIEW
                 • Removed sketch/hatch borders and added Settings Media Preview
@@ -481,12 +493,18 @@ class MainActivity : AppCompatActivity() {
 
             if (scheduleExactAlarm(reqId, selectedCalendar.timeInMillis, name, sub, audioFilePath)) {
                 saveReminder(reqId, name, sub, selectedCalendar.timeInMillis)
-                renderReminders()
+                val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
+        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+        snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
+        renderReminders()
                 isDatePickedManually = false
                 Toast.makeText(this, "Reminder scheduled for $name!", Toast.LENGTH_SHORT).show()
             }
         }
 
+        val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
+        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+        snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
         renderReminders()
         AppUpdater.checkForUpdates(this)
     }
@@ -583,7 +601,10 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putString("reminders_json", arr.toString()).apply()
     }
 
-    private fun renderReminders() {
+    private fun val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
+        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+        snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
+        renderReminders() {
         val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
         val arr = JSONArray(prefs.getString("reminders_json", "[]"))
         val listLayout = findViewById<LinearLayout>(R.id.layoutReminderList)
@@ -623,7 +644,10 @@ class MainActivity : AppCompatActivity() {
                         if (j != i) updated.put(arr.getJSONObject(j))
                     }
                     prefs.edit().putString("reminders_json", updated.toString()).apply()
-                    renderReminders()
+                    val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
+        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+        snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
+        renderReminders()
                     Toast.makeText(this@MainActivity, "Reminder cancelled", Toast.LENGTH_SHORT).show()
                 }
             }

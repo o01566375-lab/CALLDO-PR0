@@ -174,7 +174,12 @@
                     android:layout_gravity="center"
                     android:src="@drawable/ic_call_decline_red"
                      />
-            </FrameLayout>
+                <com.calldopro.app.WinterSnowView
+        android:id="@+id/winterSnowView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="12dp" />
+</FrameLayout>
 
             <ImageView
                 android:id="@+id/btnActionSpeaker"
