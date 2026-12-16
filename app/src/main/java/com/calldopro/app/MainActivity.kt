@@ -43,6 +43,8 @@ import java.util.Calendar
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+    private var snowView: WinterSnowView? = null
+    private lateinit var winterPrefs: android.content.SharedPreferences
 
     private var mediaRecorder: MediaRecorder? = null
     private var previewPlayer: MediaPlayer? = null
@@ -493,8 +495,8 @@ class MainActivity : AppCompatActivity() {
 
             if (scheduleExactAlarm(reqId, selectedCalendar.timeInMillis, name, sub, audioFilePath)) {
                 saveReminder(reqId, name, sub, selectedCalendar.timeInMillis)
-                val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
-        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+                snowView = findViewById(R.id.winterSnowView)
+        winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
         snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
         renderReminders()
                 isDatePickedManually = false
@@ -502,8 +504,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
-        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+        snowView = findViewById(R.id.winterSnowView)
+        winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
         snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
         renderReminders()
         AppUpdater.checkForUpdates(this)
@@ -641,8 +643,8 @@ class MainActivity : AppCompatActivity() {
                         if (j != i) updated.put(arr.getJSONObject(j))
                     }
                     prefs.edit().putString("reminders_json", updated.toString()).apply()
-                    val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
-        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
+                    snowView = findViewById(R.id.winterSnowView)
+        winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
         snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
         renderReminders()
                     Toast.makeText(this@MainActivity, "Reminder cancelled", Toast.LENGTH_SHORT).show()
