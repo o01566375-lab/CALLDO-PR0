@@ -601,10 +601,7 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putString("reminders_json", arr.toString()).apply()
     }
 
-    private fun val snowView = findViewById<WinterSnowView?>(R.id.winterSnowView)
-        val winterPrefs = getSharedPreferences("rem_winter_prefs", MODE_PRIVATE)
-        snowView?.snowEnabled = winterPrefs.getBoolean("winter_snow_enabled", true)
-        renderReminders() {
+    private fun renderReminders() {
         val prefs = getSharedPreferences("rem_prefs", MODE_PRIVATE)
         val arr = JSONArray(prefs.getString("reminders_json", "[]"))
         val listLayout = findViewById<LinearLayout>(R.id.layoutReminderList)
