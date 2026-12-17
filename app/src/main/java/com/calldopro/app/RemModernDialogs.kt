@@ -3,6 +3,7 @@ package com.calldopro.app
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.provider.Settings
 import android.view.Gravity
@@ -21,168 +22,107 @@ object RemModernDialogs {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_rem_sheet_dark)
-            setPadding(48, 44, 48, 40)
+            setPadding(44, 40, 44, 36)
         }
 
         root.addView(TextView(context).apply {
-            text = "✦ PATCH NOTES"
+            text = "✦ CHANGELOG"
             textSize = 11f
             setTextColor(0xFF38BDF8.toInt())
-            letterSpacing = 0.14f
+            letterSpacing = 0.16f
         })
 
         root.addView(TextView(context).apply {
-            text = "Rem v1.6 — Winter Edition"
+            text = "Rem Patch Notes"
             textSize = 20f
             setTextColor(0xFFF8FAFC.toInt())
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, 6, 0, 24)
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, 6, 0, 20)
         })
 
         val scroll = ScrollView(context).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+                (context.resources.displayMetrics.heightPixels * 0.58f).toInt()
             )
         }
 
-        val notesContainer = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-        }
+        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
         val entries = listOf(
-            "v1.6 — Winter Edition (Current)" to listOf(
-                "❄ Added live falling snowfall overlay (WinterSnowView) with Settings toggle.",
-                "✨ Added animated shimmer & breathing glow to The 13th Star Lab Studio section.",
-                "🔁 Fixed daily auto-repeat rescheduling via AutoRepeatHelper.",
-                "🔤 Added Caller Name font customizer (Default, Bold, Serif, Monospace, Cursive).",
-                "🛡 Added Display Over Other Apps permission check & Settings prompt.",
-                "🎨 Redesigned Settings & Patch Notes with dark Slate & Frost-Cyan theme."
+            "REM v1.6 — WINTER EDITION (CURRENT)" to listOf(
+                "• Live falling snowfall overlay (WinterSnowView) with Settings toggle",
+                "• Pitch-black modern UI with cyan edge-glow borders for Settings & Patch Notes",
+                "• Updated header badge to WINTER EDITION // v1.6",
+                "• Added animated glow for The 13th Star Lab Studio branding",
+                "• Added Caller Name font customizer & daily auto-repeat helper"
             ),
-            "v1.5.1 — Earlier" to listOf(
-                "🔄 Added GitHub Releases in-app auto-updater & manual update check.",
-                "⏰ Added Android 12+ exact alarm crash protection."
+            "REM v1.5 — SLATE EDGE-GLOW & DEPTH EDITION" to listOf(
+                "• Unified Slate monochrome theme over distressed film canvas",
+                "• Animated Slate edge-glow & 3D tactile press depth on buttons",
+                "• Fixed past-time scheduling glitch with smart next-day rollover",
+                "• Added GitHub Releases in-app auto-updater & manual update check"
+            ),
+            "REM v1.4 — MULTI-REMINDER & SLIDER UPDATE" to listOf(
+                "• Multiple reminder queue with one-tap cancel",
+                "• Vertical call slide receiver & 6-button dialer screen",
+                "• \"Rem is Chasing\" boot animation & AlarmClock awake-screen fix"
+            ),
+            "REM v1.3 — AUDIO & RADAR POLISH" to listOf(
+                "• Custom incoming call ringtone selector in Settings"
+            ),
+            "REM v1.2 — DARK SKETCHBOOK EDITION" to listOf(
+                "• MP3/M4A audio import, custom caller wallpaper & Patch Notes reader"
+            ),
+            "REM v1.1 — REBRAND & LOCK SCREEN FIX" to listOf(
+                "• Renamed app to Rem with custom character icon & lock screen wake-up"
+            ),
+            "REM v1.0 — INITIAL LAUNCH" to listOf(
+                "• Custom caller ID, live voice recording & daily repeat alarms"
             )
         )
 
-        entries.forEach { (versionTitle, bullets) ->
+        entries.forEachIndexed { idx, (title, bullets) ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundResource(R.drawable.bg_rem_card_dark)
-                setPadding(32, 26, 32, 26)
-                val lp = LinearLayout.LayoutParams(
+                setPadding(30, 22, 30, 22)
+                layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-                lp.bottomMargin = 20
-                layoutParams = lp
+                ).apply { bottomMargin = 16 }
             }
             card.addView(TextView(context).apply {
-                text = versionTitle
-                textSize = 14f
-                setTextColor(0xFF7DD3FC.toInt())
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(0, 0, 0, 10)
+                text = title
+                textSize = 13f
+                setTextColor(if (idx == 0) 0xFF38BDF8.toInt() else 0xFFCBD5E1.toInt())
+                setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, 0, 0, 8)
             })
-            bullets.forEach { line ->
+            bullets.forEach { b ->
                 card.addView(TextView(context).apply {
-                    text = line
-                    textSize = 13f
+                    text = b
+                    textSize = 12.5f
                     setTextColor(0xFFE2E8F0.toInt())
-                    setLineSpacing(4f, 1.15f)
-                    setPadding(0, 4, 0, 4)
+                    setPadding(0, 3, 0, 3)
                 })
             }
-            notesContainer.addView(card)
+            list.addView(card)
         }
 
-        scroll.addView(notesContainer)
+        scroll.addView(list)
         root.addView(scroll)
 
         root.addView(makeFrostButton(context, "CLOSE") { dialog.dismiss() }.apply {
-            val lp = LinearLayout.LayoutParams(
+            layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = 22
-            layoutParams = lp
+            ).apply { topMargin = 20 }
         })
 
         dialog.setContentView(root)
         dialog.window?.setLayout(
             (context.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        dialog.show()
-    }
-
-    fun showFontPicker(context: Context, onSelected: (String) -> Unit) {
-        val dialog = Dialog(context).apply {
-            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        }
-
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_rem_sheet_dark)
-            setPadding(48, 44, 48, 40)
-        }
-
-        root.addView(TextView(context).apply {
-            text = "CALLER NAME FONT"
-            textSize = 11f
-            setTextColor(0xFF38BDF8.toInt())
-            letterSpacing = 0.14f
-        })
-
-        val previewText = TextView(context).apply {
-            text = "Haruki Calling..."
-            textSize = 24f
-            setTextColor(0xFFF8FAFC.toInt())
-            gravity = Gravity.CENTER
-            setBackgroundResource(R.drawable.bg_rem_card_dark)
-            setPadding(24, 34, 24, 34)
-            typeface = CallerFontHelper.getTypeface(CallerFontHelper.getSavedFontKey(context))
-            val lp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = 16
-            lp.bottomMargin = 20
-            layoutParams = lp
-        }
-        root.addView(previewText)
-
-        CallerFontHelper.FONT_KEYS.forEachIndexed { idx, key ->
-            val label = CallerFontHelper.FONT_NAMES[idx]
-            val btn = makeFrostButton(context, label) {
-                CallerFontHelper.saveFontKey(context, key)
-                previewText.typeface = CallerFontHelper.getTypeface(key)
-                onSelected(key)
-            }.apply {
-                typeface = CallerFontHelper.getTypeface(key)
-                val lp = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-                lp.bottomMargin = 12
-                layoutParams = lp
-            }
-            root.addView(btn)
-        }
-
-        root.addView(makeFrostButton(context, "DONE") { dialog.dismiss() }.apply {
-            val lp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = 10
-            layoutParams = lp
-        })
-
-        dialog.setContentView(root)
-        dialog.window?.setLayout(
-            (context.resources.displayMetrics.widthPixels * 0.90f).toInt(),
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         dialog.show()
@@ -202,60 +142,51 @@ object RemModernDialogs {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_rem_sheet_dark)
-            setPadding(48, 44, 48, 40)
+            setPadding(44, 40, 44, 36)
         }
 
         root.addView(TextView(context).apply {
-            text = "✦ REM SETTINGS"
+            text = "✦ CONTROL CENTER"
             textSize = 11f
             setTextColor(0xFF38BDF8.toInt())
-            letterSpacing = 0.14f
+            letterSpacing = 0.16f
         })
 
         root.addView(TextView(context).apply {
-            text = "Control Center • v1.6"
+            text = "Settings • v1.6 Winter"
             textSize = 19f
             setTextColor(0xFFF8FAFC.toInt())
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, 6, 0, 22)
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, 6, 0, 20)
         })
 
-        // Snowfall Toggle
-        val snowEnabledInit = winterPrefs.getBoolean("winter_snow_enabled", true)
+        val snowInit = winterPrefs.getBoolean("winter_snow_enabled", true)
         lateinit var btnSnow: TextView
-        btnSnow = makeFrostButton(context, if (snowEnabledInit) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF") {
+        btnSnow = makeFrostButton(context, if (snowInit) "❄  WINTER SNOWFALL: ON" else "❄  WINTER SNOWFALL: OFF") {
             val next = !winterPrefs.getBoolean("winter_snow_enabled", true)
             winterPrefs.edit().putBoolean("winter_snow_enabled", next).apply()
             snowView?.snowEnabled = next
-            btnSnow.text = if (next) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF"
+            btnSnow.text = if (next) "❄  WINTER SNOWFALL: ON" else "❄  WINTER SNOWFALL: OFF"
         }
-        root.addView(btnSnow.withBottomMargin(14))
+        root.addView(btnSnow.withMarginBottom(12))
 
-        // Caller Name Font Picker
-        root.addView(makeFrostButton(context, "🔤 Customize Caller Name Font") {
-            showFontPicker(context) {}
-        }.withBottomMargin(14))
-
-        // Display Over Other Apps Status
         val overlayOk = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             Settings.canDrawOverlays(context)
         } else true
-        root.addView(makeFrostButton(context, if (overlayOk) "🛡 Display Over Apps: ENABLED" else "⚠ Display Over Apps: TAP TO ALLOW") {
+        root.addView(makeFrostButton(context, if (overlayOk) "🛡  DISPLAY OVER APPS: ON" else "⚠  ALLOW DISPLAY OVER APPS") {
             onOpenOverlaySettings()
-        }.withBottomMargin(14))
+        }.withMarginBottom(12))
 
-        // Patch Notes
-        root.addView(makeFrostButton(context, "📋 View Patch Notes (v1.6)") {
+        root.addView(makeFrostButton(context, "📋  PATCH NOTES (v1.6)") {
             showPatchNotes(context)
-        }.withBottomMargin(14))
+        }.withMarginBottom(12))
 
-        // Check Updates
-        root.addView(makeFrostButton(context, "🔄 Check for App Updates") {
+        root.addView(makeFrostButton(context, "🔄  CHECK FOR APP UPDATES") {
             dialog.dismiss()
             onCheckUpdate()
-        }.withBottomMargin(18))
+        }.withMarginBottom(18))
 
-        root.addView(makeFrostButton(context, "CLOSE") { dialog.dismiss() })
+        root.addView(makeFrostButton(context, "DONE") { dialog.dismiss() })
 
         dialog.setContentView(root)
         dialog.window?.setLayout(
@@ -268,16 +199,16 @@ object RemModernDialogs {
     private fun makeFrostButton(context: Context, label: String, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
-            textSize = 14f
+            textSize = 13f
             setTextColor(0xFFF1F5F9.toInt())
             gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.bg_rem_button_frost)
-            setPadding(28, 30, 28, 30)
+            setPadding(24, 28, 24, 28)
             setOnClickListener { onClick() }
         }
     }
 
-    private fun TextView.withBottomMargin(px: Int): TextView {
+    private fun TextView.withMarginBottom(px: Int): TextView {
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT

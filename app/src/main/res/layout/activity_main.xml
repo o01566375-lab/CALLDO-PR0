@@ -61,7 +61,7 @@
                         style="@style/HudSectionTag"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SLATE EDITION // v1.5"
+                        android:text="WINTER EDITION // v1.6"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
