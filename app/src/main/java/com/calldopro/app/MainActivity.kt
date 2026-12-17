@@ -196,204 +196,25 @@ class MainActivity : AppCompatActivity() {
 
         // Settings & Media Preview Dialog
         findViewById<View>(R.id.btnSettings).setOnClickListener {
-            stopPreviewPlayer()
-            val scroll = ScrollView(this)
-            val container = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(56, 32, 56, 24)
-            }
-            scroll.addView(container)
-
-            val vibSwitch = SwitchMaterial(this).apply {
-                text = "Vibrate on Incoming Call"
-                textSize = 15f
-                isChecked = prefs.getBoolean("vibrate_enabled", true)
-                setOnCheckedChangeListener { _, isChecked ->
-                    prefs.edit().putBoolean("vibrate_enabled", isChecked).apply()
-                }
-            }
-            container.addView(vibSwitch)
-
-            val bgFile = File(filesDir, "caller_bg.jpg")
-            val bgTitle = TextView(this).apply {
-                text = if (bgFile.exists()) {
-                    "Wallpaper Preview (${prefs.getString("last_bg_name", "Custom Image")})"
-                } else {
-                    "Wallpaper Preview: Distressed Slate Canvas"
-                }
-                setTextColor(0xFFCBD5E1.toInt())
-                textSize = 13f
-                setPadding(0, 24, 0, 10)
-            }
-            container.addView(bgTitle)
-
-            if (bgFile.exists()) {
-                val bgPreviewImg = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        280
-                    )
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    setImageURI(Uri.fromFile(bgFile))
-                }
-                val btnClearBg = Button(this).apply {
-                    text = "Remove Custom Wallpaper"
-                    setOnClickListener {
-                        bgFile.delete()
-                        prefs.edit().remove("last_bg_name").apply()
-                        bgPreviewImg.visibility = View.GONE
-                        bgTitle.text = "Wallpaper Preview: Distressed Slate Canvas"
-                        refreshMediaLabels()
+            RemModernDialogs.showModernSettings(
+                context = this@MainActivity,
+                snowView = snowView,
+                onCheckUpdate = { AppUpdater.checkForUpdates(this@MainActivity, manualCheck = true) },
+                onOpenOverlaySettings = {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                        startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:$packageName")
+                            )
+                        )
                     }
                 }
-                container.addView(bgPreviewImg)
-                container.addView(btnClearBg)
-            }
-
-            val hasAudio = audioFilePath.isNotEmpty() && File(audioFilePath).exists()
-            val audioTitle = TextView(this).apply {
-                text = if (hasAudio) {
-                    "Selected Audio: ${prefs.getString("last_audio_name", "Voice Note")}"
-                } else {
-                    "Selected Audio: None"
-                }
-                setTextColor(0xFF94A3B8.toInt())
-                textSize = 13f
-                setPadding(0, 24, 0, 10)
-            }
-            container.addView(audioTitle)
-
-            if (hasAudio) {
-                val btnPlayAudioPreview = Button(this).apply {
-                    text = "Play Selected Audio Preview"
-                    setOnClickListener {
-                        if (previewPlayer?.isPlaying == true) {
-                            stopPreviewPlayer()
-                            text = "Play Selected Audio Preview"
-                        } else {
-                            stopPreviewPlayer()
-                            previewPlayer = MediaPlayer().apply {
-                                setDataSource(audioFilePath)
-                                prepare()
-                                start()
-                                setOnCompletionListener { text = "Play Selected Audio Preview" }
-                            }
-                            text = "Stop Audio Preview"
-                        }
-                    }
-                }
-                container.addView(btnPlayAudioPreview)
-            }
-
-            val ringPath = prefs.getString("custom_ringtone_path", "") ?: ""
-            val hasCustomRing = ringPath.isNotEmpty() && File(ringPath).exists()
-            val ringStatus = TextView(this).apply {
-                text = if (hasCustomRing) {
-                    "Ringtone: ${prefs.getString("custom_ringtone_name", "Custom Ringtone")}"
-                } else {
-                    "Ringtone: System Default"
-                }
-                setTextColor(0xFFCBD5E1.toInt())
-                textSize = 13f
-                setPadding(0, 24, 0, 10)
-            }
-            val btnPreviewRing = Button(this).apply {
-                text = "Preview Ringtone"
-                setOnClickListener {
-                    if (previewPlayer?.isPlaying == true) {
-                        stopPreviewPlayer()
-                        text = "Preview Ringtone"
-                    } else {
-                        stopPreviewPlayer()
-                        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-                        previewPlayer = MediaPlayer().apply {
-                            if (hasCustomRing) setDataSource(ringPath) else setDataSource(applicationContext, uri)
-                            prepare()
-                            start()
-                            setOnCompletionListener { text = "Preview Ringtone" }
-                        }
-                        text = "Stop Ringtone Preview"
-                    }
-                }
-            }
-            val btnSetRing = Button(this).apply {
-                text = "Select Custom Ringtone (MP3/M4A)"
-                setOnClickListener { pickRingtoneLauncher.launch("audio/*") }
-            }
-            val btnResetRing = Button(this).apply {
-                text = "Reset Ringtone to Default"
-                setOnClickListener {
-                    stopPreviewPlayer()
-                    File(filesDir, "custom_ringtone.m4a").delete()
-                    prefs.edit().remove("custom_ringtone_path").remove("custom_ringtone_name").apply()
-                    ringStatus.text = "Ringtone: System Default"
-                }
-            }
-            container.addView(ringStatus)
-            container.addView(btnPreviewRing)
-            container.addView(btnSetRing)
-            container.addView(btnResetRing)
-            val btnCheckUpdate = Button(this).apply {
-                text = "Check for App Updates"
-                setOnClickListener { AppUpdater.checkForUpdates(this@MainActivity, manualCheck = true) }
-            }
-            container.addView(btnCheckUpdate)
-            val btnToggleSnow = Button(this).apply {
-                val enabled = winterPrefs.getBoolean("winter_snow_enabled", true)
-                text = if (enabled) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF"
-                setOnClickListener {
-                    val next = !winterPrefs.getBoolean("winter_snow_enabled", true)
-                    winterPrefs.edit().putBoolean("winter_snow_enabled", next).apply()
-                    snowView?.snowEnabled = next
-                    text = if (next) "❄ Winter Snowfall: ON" else "❄ Winter Snowfall: OFF"
-                }
-            }
-            container.addView(btnToggleSnow)
-
-            AlertDialog.Builder(this)
-                .setTitle("Settings & Media Preview")
-                .setView(scroll)
-                .setOnDismissListener { stopPreviewPlayer() }
-                .setPositiveButton("Done", null)
-                .show()
+            )
         }
 
         findViewById<View>(R.id.btnPatchNotes).setOnClickListener {
-            val notes = """
-                REM v1.5 — SLATE EDGE-GLOW & DEPTH EDITION
-                • Unified Slate monochrome theme over distressed film canvas
-                • Added animated Slate edge-glow & 3D tactile press depth on all buttons
-                • Added smooth card entrance & status animations
-                • Fixed past-time scheduling glitch with smart next-day rollover
-                • Added GitHub Releases in-app auto-updater & manual update check
-                • Winter Update v1.6: Added falling snow particle overlay & frost accents
-
-                REM v1.4.2 — CLEAN UI & MEDIA PREVIEW
-                • Removed sketch/hatch borders and added Settings Media Preview
-                • Added live wallpaper thumbnail & audio filename indicators
-
-                REM v1.4 — MULTI-REMINDER & SLIDER UPDATE
-                • Multiple reminder queue with one-tap cancel
-                • Vertical call slide receiver & 6-button dialer screen
-                • "Rem is Chasing" boot animation & AlarmClock awake-screen fix
-
-                REM v1.3 — AUDIO & RADAR POLISH
-                • Custom incoming call ringtone selector in Settings
-
-                REM v1.2 — DARK SKETCHBOOK EDITION
-                • MP3/M4A audio import, custom caller wallpaper & Patch Notes reader
-
-                REM v1.1 — REBRAND & LOCK SCREEN FIX
-                • Renamed app to Rem with custom character icon & lock screen wake-up
-
-                REM v1.0 — INITIAL LAUNCH
-                • Custom caller ID, live voice recording & daily repeat alarms
-            """.trimIndent()
-            AlertDialog.Builder(this)
-                .setTitle("Rem Patch Notes")
-                .setMessage(notes)
-                .setPositiveButton("Close", null)
-                .show()
+            RemModernDialogs.showPatchNotes(this@MainActivity)
         }
 
         btnRecord.setOnClickListener {
