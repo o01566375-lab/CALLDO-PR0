@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         WinterBootOverlay.show(this)
+        CosmicStudioHelper.attachCosmicAnimation(this)
 
         // Apply distressed dark film texture
         findViewById<View>(R.id.rootMainLayout).background =

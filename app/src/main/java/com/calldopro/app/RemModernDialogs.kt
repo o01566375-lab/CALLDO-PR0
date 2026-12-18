@@ -160,12 +160,10 @@ object RemModernDialogs {
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, 6, 0, 20)
             setOnClickListener {
-                if (!LoyaltyBadgeHelper.isUnlocked(context)) {
-                    devTaps++
-                    if (devTaps >= 7) {
-                        devTaps = 0
-                        LoyaltyBadgeHelper.forceUnlock(context)
-                    }
+                devTaps++
+                if (devTaps >= 7) {
+                    devTaps = 0
+                    LoyaltyBadgeHelper.promptDevUnlock(context)
                 }
             }
         })
@@ -177,16 +175,6 @@ object RemModernDialogs {
             winterPrefs.edit().putBoolean("winter_snow_enabled", next).apply()
             snowView?.snowEnabled = next
             btnSnow.text = if (next) "❄  WINTER SNOWFALL: ON" else "❄  WINTER SNOWFALL: OFF"
-        }
-        if (LoyaltyBadgeHelper.isUnlocked(context)) {
-            root.addView(TextView(context).apply {
-                text = "★ 13TH STAR LOYALIST  •  UNLOCKED"
-                textSize = 12f
-                setTextColor(0xFF7DD3FC.toInt())
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.bg_rem_card_dark)
-                setPadding(24, 22, 24, 22)
-            }.withMarginBottom(12))
         }
         root.addView(btnSnow.withMarginBottom(12))
 
