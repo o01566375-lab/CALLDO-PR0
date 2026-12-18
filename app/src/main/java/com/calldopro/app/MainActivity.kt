@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        WinterBootOverlay.show(this)
 
         // Apply distressed dark film texture
         findViewById<View>(R.id.rootMainLayout).background =
