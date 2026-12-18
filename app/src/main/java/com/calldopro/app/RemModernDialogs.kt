@@ -152,12 +152,22 @@ object RemModernDialogs {
             letterSpacing = 0.16f
         })
 
+        var devTaps = 0
         root.addView(TextView(context).apply {
             text = "Settings • v1.6 Winter"
             textSize = 19f
             setTextColor(0xFFF8FAFC.toInt())
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, 6, 0, 20)
+            setOnClickListener {
+                if (!LoyaltyBadgeHelper.isUnlocked(context)) {
+                    devTaps++
+                    if (devTaps >= 7) {
+                        devTaps = 0
+                        LoyaltyBadgeHelper.forceUnlock(context)
+                    }
+                }
+            }
         })
 
         val snowInit = winterPrefs.getBoolean("winter_snow_enabled", true)

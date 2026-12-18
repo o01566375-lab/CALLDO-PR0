@@ -60,6 +60,12 @@ object LoyaltyBadgeHelper {
         }
     }
 
+    fun forceUnlock(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_BADGE_UNLOCKED, true).apply()
+        showUnlockDialog(context)
+    }
+
     private fun showUnlockDialog(context: Context) {
         val dialog = Dialog(context).apply {
             window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
