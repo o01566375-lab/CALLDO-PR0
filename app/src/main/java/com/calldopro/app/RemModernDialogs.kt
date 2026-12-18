@@ -168,6 +168,16 @@ object RemModernDialogs {
             snowView?.snowEnabled = next
             btnSnow.text = if (next) "❄  WINTER SNOWFALL: ON" else "❄  WINTER SNOWFALL: OFF"
         }
+        if (LoyaltyBadgeHelper.isUnlocked(context)) {
+            root.addView(TextView(context).apply {
+                text = "★ 13TH STAR LOYALIST  •  UNLOCKED"
+                textSize = 12f
+                setTextColor(0xFF7DD3FC.toInt())
+                gravity = Gravity.CENTER
+                setBackgroundResource(R.drawable.bg_rem_card_dark)
+                setPadding(24, 22, 24, 22)
+            }.withMarginBottom(12))
+        }
         root.addView(btnSnow.withMarginBottom(12))
 
         val overlayOk = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {

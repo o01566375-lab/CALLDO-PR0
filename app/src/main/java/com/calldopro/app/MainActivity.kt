@@ -498,4 +498,14 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
         stopPreviewPlayer()
     }
+
+    override fun onResume() {
+        super.onResume()
+        LoyaltyBadgeHelper.onResume(this)
+    }
+
+    override fun onPause() {
+        LoyaltyBadgeHelper.onPause(this)
+        super.onPause()
+    }
 }
